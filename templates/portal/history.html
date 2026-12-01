@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Analysis History &mdash; ResumeMatch{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <h1>Analysis History</h1>
+    <p>View recommendations, download, or delete your previously uploaded PDF resumes (5 per page).</p>
+</header>
+
+<section class="card">
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Resume File</th>
+                    <th>Uploaded On</th>
+                    <th>Status</th>
+                    <th>Extracted Skills</th>
+                    <th>Highest Match</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for resume in resumes %}
+                <tr>
+                    <td>
+                        <a href="{% url 'portal:analyze' %}?resume_id={{ resume.pk }}" style="font-weight: 600; color: var(--primary); text-decoration: none;">
+                            {{ resume.original_filename }}
+                        </a>
+                    </td>
+                    <td>{{ resume.uploaded_at|date:"Y-m-d H:i" }}</td>
+                    <td>
+                        <span class="badge {% if resume.analysis_status == 'COMPLETED' %}badge-success{% else %}badge-demo{% endif %}">
+                            {{ resume.analysis_status }}
+                        </span>
+                    </td>
+                    <td>{{ resume.skill_count }}</td>
+                    <td>
+                        {% if resume.top_score is not None %}
+                        <span class="match-score-badge">{{ resume.top_score|floatformat:0 }}%</span>
+                        {% else %}
+                        &mdash;
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
+                            {% if resume.analysis_status == 'COMPLETED' %}
+                            <a href="{% url 'portal:resume_results' resume.pk %}" class="btn btn-primary btn-sm">Recommendations</a>
+                            {% endif %}
+                            <a href="{% url 'portal:download_resume' resume.pk %}" class="btn btn-secondary btn-sm">Download</a>
+                            <form method="post" action="{% url 'portal:delete_resume' resume.pk %}" style="display: inline;" onsubmit="return confirm('Delete {{ resume.original_filename|escapejs }} permanently?');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-secondary btn-sm">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="color: var(--muted); text-align: center;">
+                        No uploaded resumes yet. <a href="{% url 'portal:analyze' %}" style="color: var(--primary); font-weight: 600;">Upload a PDF resume</a> to get started.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if page_obj.paginator.num_pages > 1 %}
+    <nav class="pagination" aria-label="Analysis history pagination">
+        {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-secondary btn-sm">&laquo; Previous</a>
+        {% endif %}
+        <span class="pagination-info">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}" class="btn btn-secondary btn-sm">Next &raquo;</a>
+        {% endif %}
+    </nav>
+    {% endif %}
+</section>
+{% endblock %}

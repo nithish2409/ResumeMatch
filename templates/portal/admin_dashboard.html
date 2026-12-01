@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Administrator Dashboard &mdash; ResumeMatch{% endblock %}
+
+{% block content %}
+<header class="page-header dashboard-hero">
+    <span class="badge">Administrator Control Panel</span>
+    <h1>Administrator Dashboard</h1>
+    <p>Live database statistics across users, career profiles, technical skills, resume analyses, and recommendations.</p>
+</header>
+
+<section class="grid-3 dashboard-metrics" aria-label="System KPIs">
+    <article class="card">
+        <h3>Registered Users</h3>
+        <p class="metric-value">{{ total_users }}</p>
+        <p style="font-size: 0.88rem; color: var(--muted);">Normal users (Job Seekers): <strong>{{ normal_users }}</strong></p>
+    </article>
+    <article class="card">
+        <h3>Job Profiles</h3>
+        <p class="metric-value">{{ total_jobs }}</p>
+        <p style="font-size: 0.88rem; color: var(--muted);">Active: <strong>{{ active_jobs }}</strong> &bull; Inactive: <strong>{{ inactive_jobs }}</strong></p>
+    </article>
+    <article class="card">
+        <h3>Technical Skills</h3>
+        <p class="metric-value">{{ total_skills }}</p>
+        <p style="font-size: 0.88rem; color: var(--muted);">Master skill dictionary entries</p>
+    </article>
+</section>
+
+<section class="grid-3 dashboard-metrics" aria-label="Analysis KPIs">
+    <article class="card">
+        <h3>Resumes Analyzed</h3>
+        <p class="metric-value">{{ completed_resumes }}</p>
+        <p style="font-size: 0.88rem; color: var(--muted);">Total uploaded: <strong>{{ total_resumes }}</strong></p>
+    </article>
+    <article class="card">
+        <h3>Recommendations Generated</h3>
+        <p class="metric-value">{{ total_recommendations }}</p>
+        <p style="font-size: 0.88rem; color: var(--muted);">Persisted top-5 match records</p>
+    </article>
+    <article class="card">
+        <h3>Average Match Score</h3>
+        <p class="metric-value">
+            {% if avg_match_score is not None %}{{ avg_match_score|floatformat:1 }}%{% else %}&mdash;{% endif %}
+        </p>
+        <p style="font-size: 0.88rem; color: var(--muted);">Across all stored recommendations</p>
+    </article>
+</section>
+
+<div class="grid-2">
+    <section class="card" aria-labelledby="cat-chart-heading">
+        <h2 id="cat-chart-heading" class="section-title">Jobs by Category</h2>
+        {% for row in jobs_by_category %}
+        <div style="margin-bottom: 0.75rem;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 0.25rem;">
+                <span>{{ row.category }}</span>
+                <strong>{{ row.count }}</strong>
+            </div>
+            <div class="progress-track" style="margin-bottom: 0;">
+                <div class="progress-fill" style="width: {{ row.pct }}%; background-color: var(--primary);"></div>
+            </div>
+        </div>
+        {% empty %}
+        <p style="color: var(--muted);">No jobs in database.</p>
+        {% endfor %}
+    </section>
+
+    <section class="card" aria-labelledby="skills-chart-heading">
+        <h2 id="skills-chart-heading" class="section-title">Most Extracted Technical Skills</h2>
+        {% for skill in top_skills %}
+        <div style="margin-bottom: 0.75rem;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 0.25rem;">
+                <span>{{ skill.name }}</span>
+                <strong>{{ skill.usage }} resume(s)</strong>
+            </div>
+            <div class="progress-track" style="margin-bottom: 0;">
+                <div class="progress-fill" style="width: {{ skill.pct }}%;"></div>
+            </div>
+        </div>
+        {% empty %}
+        <p style="color: var(--muted);">No resume skill extractions recorded yet.</p>
+        {% endfor %}
+    </section>
+</div>
+
+<section class="card" aria-labelledby="top-rec-heading">
+    <h2 id="top-rec-heading" class="section-title">Most Recommended Jobs</h2>
+    {% if top_recommended_jobs %}
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Job Title</th>
+                    <th>Category</th>
+                    <th>Recommendations</th>
+                    <th>Average Score</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for job in top_recommended_jobs %}
+                <tr>
+                    <td><strong>{{ job.title }}</strong></td>
+                    <td>{{ job.category }}</td>
+                    <td>{{ job.rec_count }}</td>
+                    <td><span class="match-score-badge">{{ job.avg_score|floatformat:1 }}%</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p style="color: var(--muted);">No recommendations generated yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Applications Monitor &mdash; ResumeMatch Admin{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <span class="badge">Administrator &bull; Application Metadata</span>
+    <h1>Recruitment Applications Monitor</h1>
+    <p>Monitor application metadata across employers and jobs without accessing private candidate documents.</p>
+</header>
+
+<section class="card">
+    <form method="get" action="{% url 'portal:admin_applications' %}" style="display: flex; gap: 0.75rem; align-items: end; flex-wrap: wrap;">
+        <div class="form-group" style="margin-bottom: 0;">
+            <label for="adminAppStatus" class="form-label">Status</label>
+            <select id="adminAppStatus" name="status" class="form-control">
+                <option value="all" {% if current_status == 'all' %}selected{% endif %}>All Statuses</option>
+                {% for st in status_choices %}
+                <option value="{{ st }}" {% if current_status == st %}selected{% endif %}>{{ st }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+        <a href="{% url 'portal:admin_applications' %}" class="btn btn-secondary btn-sm">Clear</a>
+    </form>
+</section>
+
+<section class="card">
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead><tr><th>ID</th><th>Job Title</th><th>Employer</th><th>Match Score</th><th>Status</th><th>Submitted</th></tr></thead>
+            <tbody>
+                {% for app in applications %}
+                <tr>
+                    <td>APP-{{ app.pk }}</td>
+                    <td>{{ app.job_title_snapshot }}</td>
+                    <td>{{ app.company_name_snapshot }}</td>
+                    <td><span class="match-score-badge">{{ app.match_score_snapshot|floatformat:0 }}%</span></td>
+                    <td><span class="badge">{{ app.status }}</span></td>
+                    <td>{{ app.created_at|date:"Y-m-d H:i" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" style="text-align: center; color: var(--muted);">No applications recorded yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

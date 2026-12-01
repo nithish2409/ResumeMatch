@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}Explore Jobs &mdash; ResumeMatch{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <span class="badge">SQLite Database &bull; {{ total_active_jobs }} Active Profiles &bull; {{ total_skills }} Skills</span>
+    <h1>Explore AI &amp; Data Science Job Profiles</h1>
+    <p>
+        Browse, search, filter, and sort predefined career profiles stored in SQLite (10 per page).
+        Click any job title to view its full profile and required technical skills.
+    </p>
+</header>
+
+<section class="card" aria-label="Job search and filter controls">
+    <form id="jobFilterForm" method="get" action="{% url 'portal:explore_jobs' %}" class="filter-bar">
+        <div class="form-group">
+            <label for="jobSearch" class="form-label">Search Title, Description, or Skill</label>
+            <input type="search" id="jobSearch" name="q" value="{{ current_q }}" class="form-control" placeholder="e.g. Python, NLP, TensorFlow...">
+        </div>
+        <div class="form-group">
+            <label for="categoryFilter" class="form-label">Category</label>
+            <select id="categoryFilter" name="category" class="form-control">
+                <option value="all" {% if current_category == 'all' or not current_category %}selected{% endif %}>All Categories</option>
+                {% for cat in categories %}
+                <option value="{{ cat }}" {% if current_category == cat %}selected{% endif %}>{{ cat }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="experienceFilter" class="form-label">Experience Level</label>
+            <select id="experienceFilter" name="experience" class="form-control">
+                <option value="all" {% if current_experience == 'all' or not current_experience %}selected{% endif %}>All Levels</option>
+                {% for exp in experience_levels %}
+                <option value="{{ exp }}" {% if current_experience == exp %}selected{% endif %}>{{ exp }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="sortJobs" class="form-label">Sort By</label>
+            <select id="sortJobs" name="sort" class="form-control">
+                <option value="default" {% if current_sort == 'default' %}selected{% endif %}>Default Order (ID)</option>
+                <option value="title_asc" {% if current_sort == 'title_asc' %}selected{% endif %}>Title (A&ndash;Z)</option>
+                <option value="title_desc" {% if current_sort == 'title_desc' %}selected{% endif %}>Title (Z&ndash;A)</option>
+                <option value="category_asc" {% if current_sort == 'category_asc' %}selected{% endif %}>Category (A&ndash;Z)</option>
+                <option value="skills_desc" {% if current_sort == 'skills_desc' %}selected{% endif %}>Most Required Skills</option>
+            </select>
+        </div>
+        <div class="cta-group" style="grid-column: 1 / -1;">
+            <button type="submit" class="btn btn-primary btn-sm">Apply Filters</button>
+            <a href="{% url 'portal:explore_jobs' %}" id="clearFiltersBtn" class="btn btn-secondary btn-sm">Clear Filters</a>
+        </div>
+    </form>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.85rem;">
+        <p id="jobCountDisplay" style="font-weight: 600; color: var(--muted);">
+            Showing {{ jobs|length }} of {{ total_matching_jobs }} matching job profiles ({{ total_active_jobs }} total active)
+        </p>
+        <span id="jobsLoadingState" class="badge hidden" role="status">Loading jobs...</span>
+    </div>
+
+    <p id="jobsErrorState" class="alert alert-error hidden" style="margin-top: 0.75rem;" role="alert"></p>
+
+    {% if preferred_category and current_category != preferred_category %}
+    <p class="alert alert-info" style="margin-top: 0.75rem; margin-bottom: 0;">
+        Cookie preference detected: <strong>{{ preferred_category }}</strong>.
+        <a href="{% url 'portal:explore_jobs' %}?category={{ preferred_category|urlencode }}" style="color: inherit; font-weight: 700;">Filter by preferred category</a>
+    </p>
+    {% endif %}
+</section>
+
+<section class="card" aria-label="Job profiles table">
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Job Title &amp; Description</th>
+                    <th>Category</th>
+                    <th>Experience Level</th>
+                    <th>Required Technical Skills</th>
+                </tr>
+            </thead>
+            <tbody id="jobsTableBody">
+                {% for job in jobs %}
+                <tr class="job-row" data-id="{{ job.id }}">
+                    <td>
+                        <a href="{% url 'portal:job_detail' job.pk %}" style="font-weight: 700; color: var(--primary); text-decoration: none;">
+                            {{ job.title }}
+                        </a>
+                        <div style="margin-top: 0.4rem; display: flex; gap: 0.4rem; flex-wrap: wrap;">
+                            <button type="button"
+                                    class="btn btn-secondary btn-sm toggle-desc-btn"
+                                    data-target="desc-{{ job.id }}"
+                                    aria-expanded="false">
+                                Show Description
+                            </button>
+                            <a href="{% url 'portal:job_detail' job.pk %}" class="btn btn-secondary btn-sm">View Details</a>
+                        </div>
+                        <div id="desc-{{ job.id }}" class="job-desc-box hidden">
+                            {{ job.description }}
+                        </div>
+                    </td>
+                    <td>{{ job.category }}</td>
+                    <td>{{ job.experience_level }}</td>
+                    <td>
+                        <ul class="skill-list">
+                            {% for skill in job.skills.all %}
+                            <li class="skill-tag">{{ skill.name }}</li>
+                            {% endfor %}
+                        </ul>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" style="color: var(--muted); text-align: center;">
+                        No active job profiles match your current search or filter criteria.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div id="paginationContainer">
+        {% if page_obj.paginator.num_pages > 1 %}
+        <nav class="pagination" aria-label="Job profiles pagination">
+            {% if page_obj.has_previous %}
+            <a href="?q={{ current_q|urlencode }}&category={{ current_category|urlencode }}&experience={{ current_experience|urlencode }}&sort={{ current_sort|urlencode }}&page={{ page_obj.previous_page_number }}"
+               data-page="{{ page_obj.previous_page_number }}"
+               class="btn btn-secondary btn-sm ajax-page-link">&laquo; Previous</a>
+            {% endif %}
+            <span class="pagination-info">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+            <a href="?q={{ current_q|urlencode }}&category={{ current_category|urlencode }}&experience={{ current_experience|urlencode }}&sort={{ current_sort|urlencode }}&page={{ page_obj.next_page_number }}"
+               data-page="{{ page_obj.next_page_number }}"
+               class="btn btn-secondary btn-sm ajax-page-link">Next &raquo;</a>
+            {% endif %}
+        </nav>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}{% if is_edit %}Edit Skill{% else %}Add Skill{% endif %} &mdash; ResumeMatch Admin{% endblock %}
+
+{% block content %}
+<nav aria-label="Breadcrumb" style="margin-bottom: 1rem;">
+    <a href="{% url 'portal:admin_skills' %}" style="color: var(--primary); text-decoration: none; font-weight: 500;">
+        &larr; Back to Manage Skills
+    </a>
+</nav>
+
+<div class="card" style="max-width: 500px;">
+    <h1>{% if is_edit %}Edit Technical Skill{% else %}Add New Technical Skill{% endif %}</h1>
+    <form method="post" style="margin-top: 1rem;">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="{{ form.name.id_for_label }}" class="form-label">Skill Name</label>
+            <input type="text" name="name" id="{{ form.name.id_for_label }}" value="{{ form.name.value|default:'' }}" class="form-control" required autofocus>
+            {% if form.name.errors %}<p class="form-error">{{ form.name.errors|join:", " }}</p>{% endif %}
+        </div>
+        <div class="cta-group">
+            <button type="submit" class="btn btn-primary">{% if is_edit %}Save Changes{% else %}Add Skill{% endif %}</button>
+            <a href="{% url 'portal:admin_skills' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

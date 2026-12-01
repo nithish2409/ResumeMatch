@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Skills &mdash; ResumeMatch Admin{% endblock %}
+
+{% block content %}
+<header class="page-header" style="display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 1rem;">
+    <div>
+        <span class="badge">Administrator &bull; Skill Dictionary</span>
+        <h1>Manage Technical Skills</h1>
+        <p>Add, edit, search, or safely delete unused skills. Newly added skills are recognized automatically during resume analysis.</p>
+    </div>
+    <a href="{% url 'portal:admin_skill_create' %}" class="btn btn-primary">+ Add New Skill</a>
+</header>
+
+<section class="card">
+    <form method="get" action="{% url 'portal:admin_skills' %}" style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: end;">
+        <div class="form-group" style="flex: 1; min-width: 220px; margin-bottom: 0;">
+            <label for="skillSearch" class="form-label">Search Skills</label>
+            <input type="search" id="skillSearch" name="q" value="{{ current_q }}" class="form-control" placeholder="Search skill name...">
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">Search</button>
+        <a href="{% url 'portal:admin_skills' %}" class="btn btn-secondary btn-sm">Clear</a>
+    </form>
+</section>
+
+<section class="card">
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Skill Name</th>
+                    <th>Associated Jobs</th>
+                    <th>Extracted in Resumes</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for skill in skills %}
+                <tr>
+                    <td>{{ skill.id }}</td>
+                    <td><strong>{{ skill.name }}</strong></td>
+                    <td>{{ skill.job_count }}</td>
+                    <td>{{ skill.resume_count }}</td>
+                    <td>
+                        <div style="display: flex; gap: 0.4rem;">
+                            <a href="{% url 'portal:admin_skill_edit' skill.pk %}" class="btn btn-secondary btn-sm">Edit</a>
+                            <form method="post" action="{% url 'portal:admin_skill_delete' skill.pk %}" style="display: inline;" onsubmit="return confirm('Delete skill {{ skill.name|escapejs }}?');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-secondary btn-sm">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" style="text-align: center; color: var(--muted);">No skills found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if page_obj.paginator.num_pages > 1 %}
+    <nav class="pagination" aria-label="Skills pagination">
+        {% if page_obj.has_previous %}
+        <a href="?q={{ current_q|urlencode }}&page={{ page_obj.previous_page_number }}" class="btn btn-secondary btn-sm">&laquo; Previous</a>
+        {% endif %}
+        <span class="pagination-info">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+        <a href="?q={{ current_q|urlencode }}&page={{ page_obj.next_page_number }}" class="btn btn-secondary btn-sm">Next &raquo;</a>
+        {% endif %}
+    </nav>
+    {% endif %}
+</section>
+{% endblock %}

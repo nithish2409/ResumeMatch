@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics &mdash; ResumeMatch Admin{% endblock %}
+
+{% block content %}
+<header class="page-header" style="display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 1rem;">
+    <div>
+        <span class="badge">Administrator &bull; Aggregate Reporting</span>
+        <h1>System &amp; Recruitment Analytics</h1>
+        <p>Aggregate SQLite metrics across employers, job categories, skill demand, and job applications.</p>
+    </div>
+    <div class="cta-group">
+        <a href="{% url 'portal:admin_export_csv' %}?type=analytics" class="btn btn-primary btn-sm">Analytics CSV</a>
+        <a href="{% url 'portal:admin_export_csv' %}?type=recruitment" class="btn btn-secondary btn-sm">Recruitment CSV</a>
+        <a href="{% url 'portal:admin_export' %}" class="btn btn-secondary btn-sm">All Exports</a>
+    </div>
+</header>
+
+<section class="grid-3">
+    <article class="card">
+        <h3>Employers</h3>
+        <p style="font-size: 1.5rem; font-weight: 700; color: var(--primary);">{{ total_employers }}</p>
+        <p style="font-size: 0.88rem; color: var(--muted);">Approved: <strong>{{ approved_employers }}</strong> &bull; Pending: <strong>{{ pending_employers }}</strong></p>
+    </article>
+    <article class="card">
+        <h3>Applications</h3>
+        <p style="font-size: 1.5rem; font-weight: 700; color: var(--primary);">{{ total_applications }}</p>
+        <p style="font-size: 0.88rem; color: var(--muted);">Avg Match: <strong>{% if avg_app_match_score is not None %}{{ avg_app_match_score|floatformat:1 }}%{% else %}&mdash;{% endif %}</strong></p>
+    </article>
+    <article class="card">
+        <h3>Conversion Rates</h3>
+        <p style="font-size: 1.15rem; font-weight: 700; color: var(--success);">Shortlist: {{ shortlist_rate }}% &bull; Selected: {{ selection_rate }}%</p>
+        <p style="font-size: 0.88rem; color: var(--muted);">Computed from submitted applications</p>
+    </article>
+</section>
+
+<section class="grid-2">
+    <article class="card">
+        <h2 class="section-title">Applications by Status</h2>
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead><tr><th>Status</th><th>Count</th></tr></thead>
+                <tbody>
+                    {% for row in apps_by_status %}
+                    <tr><td><span class="badge">{{ row.status }}</span></td><td><strong>{{ row.count }}</strong></td></tr>
+                    {% empty %}
+                    <tr><td colspan="2" style="color: var(--muted);">No applications yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </article>
+
+    <article class="card">
+        <h2 class="section-title">Applications by Employer</h2>
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead><tr><th>Employer</th><th>Applications</th></tr></thead>
+                <tbody>
+                    {% for emp in apps_by_employer %}
+                    <tr><td>{{ emp.company_name }}</td><td><strong>{{ emp.app_count }}</strong></td></tr>
+                    {% empty %}
+                    <tr><td colspan="2" style="color: var(--muted);">No employer applications yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </article>
+</section>
+
+<section class="grid-2">
+    <article class="card">
+        <h2 class="section-title">Job Counts by Category</h2>
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead><tr><th>Category</th><th>Job Count</th></tr></thead>
+                <tbody>
+                    {% for row in jobs_by_category %}
+                    <tr><td>{{ row.category }}</td><td><strong>{{ row.count }}</strong></td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </article>
+
+    <article class="card">
+        <h2 class="section-title">Most Applied Jobs</h2>
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead><tr><th>Job Title</th><th>Applications</th></tr></thead>
+                <tbody>
+                    {% for j in apps_by_job %}
+                    <tr><td>{{ j.title }}</td><td><strong>{{ j.app_count }}</strong></td></tr>
+                    {% empty %}
+                    <tr><td colspan="2" style="color: var(--muted);">No applications yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </article>
+</section>
+{% endblock %}

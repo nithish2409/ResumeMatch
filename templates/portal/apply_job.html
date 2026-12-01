@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Apply for {{ job.title }} &mdash; ResumeMatch{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <span class="badge">Job Application</span>
+    <h1>Apply for {{ job.title }}</h1>
+    <p>{{ job.employer.company_name }} &bull; {{ job.location }} &bull; {{ job.employment_type }}</p>
+</header>
+
+<div class="layout-with-aside">
+    <section class="card">
+        <h2 class="section-title">Candidate Application Form</h2>
+        <form id="jobApplicationForm" method="post" action="{% url 'portal:apply_for_job' job.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="resume_id" value="{{ resume.pk }}">
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label for="{{ form.full_name.id_for_label }}" class="form-label">Full Name</label>
+                    <input type="text" name="full_name" id="{{ form.full_name.id_for_label }}" value="{{ form.full_name.value|default:'' }}" class="form-control" required>
+                    {% if form.full_name.errors %}<p class="form-error">{{ form.full_name.errors|join:", " }}</p>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label for="{{ form.email.id_for_label }}" class="form-label">Email</label>
+                    <input type="email" name="email" id="{{ form.email.id_for_label }}" value="{{ form.email.value|default:'' }}" class="form-control" required>
+                    {% if form.email.errors %}<p class="form-error">{{ form.email.errors|join:", " }}</p>{% endif %}
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="form-group">
+                    <label for="{{ form.phone.id_for_label }}" class="form-label">Phone Number</label>
+                    <input type="text" name="phone" id="{{ form.phone.id_for_label }}" value="{{ form.phone.value|default:'' }}" class="form-control" required>
+                    {% if form.phone.errors %}<p class="form-error">{{ form.phone.errors|join:", " }}</p>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label for="{{ form.current_location.id_for_label }}" class="form-label">Current Location</label>
+                    <input type="text" name="current_location" id="{{ form.current_location.id_for_label }}" value="{{ form.current_location.value|default:'' }}" class="form-control" required>
+                    {% if form.current_location.errors %}<p class="form-error">{{ form.current_location.errors|join:", " }}</p>{% endif %}
+                </div>
+            </div>
+
+            <div class="grid-3">
+                <div class="form-group">
+                    <label for="{{ form.highest_qualification.id_for_label }}" class="form-label">Highest Qualification</label>
+                    <input type="text" name="highest_qualification" id="{{ form.highest_qualification.id_for_label }}" value="{{ form.highest_qualification.value|default:'' }}" class="form-control" placeholder="e.g. MSc Data Science" required>
+                    {% if form.highest_qualification.errors %}<p class="form-error">{{ form.highest_qualification.errors|join:", " }}</p>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label for="{{ form.university.id_for_label }}" class="form-label">University / College</label>
+                    <input type="text" name="university" id="{{ form.university.id_for_label }}" value="{{ form.university.value|default:'' }}" class="form-control" required>
+                    {% if form.university.errors %}<p class="form-error">{{ form.university.errors|join:", " }}</p>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label for="{{ form.graduation_year.id_for_label }}" class="form-label">Graduation Year</label>
+                    <input type="number" name="graduation_year" id="{{ form.graduation_year.id_for_label }}" value="{{ form.graduation_year.value|default:'' }}" min="1950" max="2100" class="form-control" required>
+                    {% if form.graduation_year.errors %}<p class="form-error">{{ form.graduation_year.errors|join:", " }}</p>{% endif %}
+                </div>
+            </div>
+
+            <div class="grid-3">
+                <div class="form-group">
+                    <label for="{{ form.work_experience.id_for_label }}" class="form-label">Work Experience</label>
+                    <input type="text" name="work_experience" id="{{ form.work_experience.id_for_label }}" value="{{ form.work_experience.value|default:'' }}" class="form-control" placeholder="e.g. 1 year / Fresher" required>
+                    {% if form.work_experience.errors %}<p class="form-error">{{ form.work_experience.errors|join:", " }}</p>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label for="{{ form.github_url.id_for_label }}" class="form-label">GitHub / Portfolio (Optional)</label>
+                    <input type="url" name="github_url" id="{{ form.github_url.id_for_label }}" value="{{ form.github_url.value|default:'' }}" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="{{ form.linkedin_url.id_for_label }}" class="form-label">LinkedIn URL (Optional)</label>
+                    <input type="url" name="linkedin_url" id="{{ form.linkedin_url.id_for_label }}" value="{{ form.linkedin_url.value|default:'' }}" class="form-control">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.statement_of_interest.id_for_label }}" class="form-label">Statement of Interest / Cover Letter</label>
+                <textarea name="statement_of_interest" id="{{ form.statement_of_interest.id_for_label }}" rows="4" class="form-control" required>{{ form.statement_of_interest.value|default:'' }}</textarea>
+                {% if form.statement_of_interest.errors %}<p class="form-error">{{ form.statement_of_interest.errors|join:", " }}</p>{% endif %}
+            </div>
+
+            <div class="form-group">
+                <label style="display: flex; align-items: start; gap: 0.5rem; font-weight: 600;">
+                    {{ form.consent_given }}
+                    <span>I consent to share this application and my original PDF resume with {{ job.employer.company_name }}.</span>
+                </label>
+                {% if form.consent_given.errors %}<p class="form-error">{{ form.consent_given.errors|join:", " }}</p>{% endif %}
+            </div>
+
+            <div id="applicationPreviewBox" class="alert alert-info hidden"></div>
+
+            <div class="cta-group">
+                <button type="button" id="previewApplicationBtn" class="btn btn-secondary">Preview Application</button>
+                <button type="submit" class="btn btn-primary">Submit Application</button>
+            </div>
+        </form>
+    </section>
+
+    <aside class="card">
+        <h2 class="section-title">Resume &amp; Match Snapshot</h2>
+        <p><strong>Selected Resume:</strong> {{ resume.original_filename }}</p>
+        <p style="margin: 0.5rem 0;"><strong>Skill Match Score:</strong> <span class="match-score-badge">{{ match_score|floatformat:0 }}%</span></p>
+        <p style="font-weight: 600; margin-top: 0.75rem;">Matched Skills</p>
+        <ul class="skill-list" style="margin-bottom: 0.75rem;">
+            {% for s in matched_skills %}
+            <li class="skill-tag skill-tag-matched">{{ s }}</li>
+            {% empty %}
+            <li class="skill-tag">None</li>
+            {% endfor %}
+        </ul>
+        <p style="font-weight: 600;">Missing Skills</p>
+        <ul class="skill-list">
+            {% for s in missing_skills %}
+            <li class="skill-tag skill-tag-missing">{{ s }}</li>
+            {% empty %}
+            <li class="skill-tag skill-tag-matched">All required skills matched</li>
+            {% endfor %}
+        </ul>
+    </aside>
+</div>
+{% endblock %}

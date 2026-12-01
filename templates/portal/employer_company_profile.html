@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Company Profile &mdash; ResumeMatch Employer{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <span class="badge">Approval Status: {{ employer.approval_status }}</span>
+    <h1>Company &amp; Account Profile</h1>
+    <p>Update your organization's details and manage your profile image.</p>
+</header>
+
+<div class="grid-2">
+    <section class="card">
+        <h2 class="section-title">Company Details</h2>
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="{{ form.company_name.id_for_label }}" class="form-label">Company Name</label>
+                <input type="text" name="company_name" id="{{ form.company_name.id_for_label }}" value="{{ form.company_name.value|default:'' }}" class="form-control" required>
+            </div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label for="{{ form.company_email.id_for_label }}" class="form-label">Company Email</label>
+                    <input type="email" name="company_email" id="{{ form.company_email.id_for_label }}" value="{{ form.company_email.value|default:'' }}" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="{{ form.company_location.id_for_label }}" class="form-label">Location</label>
+                    <input type="text" name="company_location" id="{{ form.company_location.id_for_label }}" value="{{ form.company_location.value|default:'' }}" class="form-control" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="{{ form.company_website.id_for_label }}" class="form-label">Website</label>
+                <input type="url" name="company_website" id="{{ form.company_website.id_for_label }}" value="{{ form.company_website.value|default:'' }}" class="form-control">
+            </div>
+            <div class="form-group">
+                <label for="{{ form.company_description.id_for_label }}" class="form-label">Description</label>
+                <textarea name="company_description" id="{{ form.company_description.id_for_label }}" rows="4" class="form-control">{{ form.company_description.value|default:'' }}</textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Save Company Profile</button>
+        </form>
+    </section>
+
+    {% include "portal/_profile_image_card.html" %}
+</div>
+{% endblock %}

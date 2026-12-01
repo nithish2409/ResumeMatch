@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Applications &mdash; ResumeMatch Employer{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <span class="badge">Employer Portal</span>
+    <h1>Candidate Applications</h1>
+    <p>Search, filter, and sort applications submitted to your assigned jobs.</p>
+</header>
+
+<section class="card">
+    <form method="get" action="{% url 'portal:employer_applications' %}" class="filter-bar">
+        <div class="form-group">
+            <label for="empAppSearch" class="form-label">Candidate Name / Email</label>
+            <input type="search" id="empAppSearch" name="q" value="{{ current_q }}" class="form-control" placeholder="Search candidate...">
+        </div>
+        <div class="form-group">
+            <label for="empSkillSearch" class="form-label">Filter by Skill</label>
+            <input type="search" id="empSkillSearch" name="skill" value="{{ current_skill }}" class="form-control" placeholder="e.g. PyTorch">
+        </div>
+        <div class="form-group">
+            <label for="empJobFilter" class="form-label">Job</label>
+            <select id="empJobFilter" name="job" class="form-control">
+                <option value="all">All Assigned Jobs</option>
+                {% for j in assigned_jobs %}
+                <option value="{{ j.id }}" {% if current_job == j.id|stringformat:"s" %}selected{% endif %}>{{ j.title }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="empStatusFilter" class="form-label">Status</label>
+            <select id="empStatusFilter" name="status" class="form-control">
+                <option value="all">All Statuses</option>
+                {% for st in status_choices %}
+                <option value="{{ st }}" {% if current_status == st %}selected{% endif %}>{{ st }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="empSort" class="form-label">Sort By</label>
+            <select id="empSort" name="sort" class="form-control">
+                <option value="date_desc" {% if current_sort == 'date_desc' %}selected{% endif %}>Newest First</option>
+                <option value="date_asc" {% if current_sort == 'date_asc' %}selected{% endif %}>Oldest First</option>
+                <option value="score_desc" {% if current_sort == 'score_desc' %}selected{% endif %}>Highest Match Score</option>
+                <option value="score_asc" {% if current_sort == 'score_asc' %}selected{% endif %}>Lowest Match Score</option>
+            </select>
+        </div>
+        <div class="cta-group">
+            <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+            <a href="{% url 'portal:employer_applications' %}" class="btn btn-secondary btn-sm">Clear</a>
+        </div>
+    </form>
+</section>
+
+<section class="card">
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr><th>ID</th><th>Candidate</th><th>Job</th><th>Match</th><th>Submitted</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+                {% for app in applications %}
+                <tr>
+                    <td>APP-{{ app.pk }}</td>
+                    <td><strong>{{ app.full_name }}</strong><br><span style="font-size: 0.85rem; color: var(--muted);">{{ app.email }}</span></td>
+                    <td>{{ app.job_title_snapshot }}</td>
+                    <td><span class="match-score-badge">{{ app.match_score_snapshot|floatformat:0 }}%</span></td>
+                    <td>{{ app.created_at|date:"Y-m-d" }}</td>
+                    <td><span class="badge">{{ app.status }}</span></td>
+                    <td>
+                        <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+                            <a href="{% url 'portal:employer_application_detail' app.pk %}" class="btn btn-primary btn-sm">Review</a>
+                            <a href="{% url 'portal:download_application_pdf' app.pk %}" class="btn btn-secondary btn-sm">App PDF</a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" style="text-align: center; color: var(--muted);">No matching applications found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

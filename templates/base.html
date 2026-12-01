@@ -1,0 +1,125 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ResumeMatch{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=3">
+</head>
+<body{% if user.is_authenticated %} class="portal-shell"{% endif %} data-theme="{{ request.COOKIES.theme|default:'light' }}">
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="{% if user.is_authenticated and user.is_staff %}{% url 'portal:admin_dashboard' %}{% elif user.is_authenticated and user.employer_profile %}{% url 'portal:employer_dashboard' %}{% else %}{% url 'portal:home' %}{% endif %}" class="brand">
+                <span class="brand-mark" aria-hidden="true">◈</span>ResumeMatch
+                {% if user.is_authenticated and user.is_staff %}
+                <span class="brand-role">Admin</span>
+                {% elif user.is_authenticated and user.employer_profile %}
+                <span class="brand-role">Employer</span>
+                {% endif %}
+            </a>
+            <div class="header-controls">
+                <button type="button" id="themeToggle" class="btn btn-secondary btn-sm" hidden>
+                    <span aria-hidden="true" data-theme-icon>☾</span>
+                    <span data-theme-label>Dark mode</span>
+                </button>
+                <button type="button" id="navToggle" class="nav-toggle" aria-expanded="false" aria-controls="mainNav">
+                    Menu
+                </button>
+            </div>
+            <nav id="mainNav" class="main-nav" aria-label="Main navigation">
+                <ul class="nav-list">
+                    {% if user.is_authenticated and user.is_staff %}
+                        <li><a href="{% url 'portal:admin_dashboard' %}" class="{% if active_page == 'admin_dashboard' %}active{% endif %}">Dashboard</a></li>
+                        <li><a href="{% url 'portal:admin_jobs' %}" class="{% if active_page == 'admin_jobs' %}active{% endif %}">Manage Jobs</a></li>
+                        <li><a href="{% url 'portal:admin_skills' %}" class="{% if active_page == 'admin_skills' %}active{% endif %}">Manage Skills</a></li>
+                        <li><a href="{% url 'portal:admin_users' %}" class="{% if active_page == 'admin_users' %}active{% endif %}">Manage Users</a></li>
+                        <li><a href="{% url 'portal:admin_employers' %}" class="{% if active_page == 'admin_employers' %}active{% endif %}">Manage Employers</a></li>
+                        <li><a href="{% url 'portal:admin_applications' %}" class="{% if active_page == 'admin_applications' %}active{% endif %}">Applications</a></li>
+                        <li><a href="{% url 'portal:admin_analytics' %}" class="{% if active_page == 'admin_analytics' %}active{% endif %}">Analytics</a></li>
+                        <li>
+                            <form method="post" action="{% url 'portal:logout' %}" class="nav-logout-form">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-secondary btn-sm">Logout</button>
+                            </form>
+                        </li>
+                    {% elif user.is_authenticated and user.employer_profile %}
+                        <li><a href="{% url 'portal:employer_dashboard' %}" class="{% if active_page == 'employer_dashboard' %}active{% endif %}">Dashboard</a></li>
+                        <li><a href="{% url 'portal:employer_jobs' %}" class="{% if active_page == 'employer_jobs' %}active{% endif %}">Assigned Jobs</a></li>
+                        <li><a href="{% url 'portal:employer_applications' %}" class="{% if active_page == 'employer_applications' %}active{% endif %}">Applications</a></li>
+                        <li><a href="{% url 'portal:employer_shortlisted' %}" class="{% if active_page == 'employer_shortlisted' %}active{% endif %}">Shortlisted</a></li>
+                        <li><a href="{% url 'portal:employer_interviews' %}" class="{% if active_page == 'employer_interviews' %}active{% endif %}">Interviews</a></li>
+                        <li><a href="{% url 'portal:employer_reports' %}" class="{% if active_page == 'employer_reports' %}active{% endif %}">Reports</a></li>
+                        <li><a href="{% url 'portal:employer_company_profile' %}" class="{% if active_page == 'employer_company_profile' %}active{% endif %}">Company Profile</a></li>
+                        <li>
+                            <a href="{% url 'portal:employer_company_profile' %}" class="nav-avatar-link" title="Profile Image">
+                                {% if user.user_profile.profile_image %}
+                                <img src="{{ user.user_profile.profile_image.url }}" alt="{{ user.username }}" class="avatar-sm">
+                                {% else %}
+                                <img src="{% static 'images/default-avatar.svg' %}" alt="Default avatar" class="avatar-sm">
+                                {% endif %}
+                            </a>
+                        </li>
+                        <li>
+                            <form method="post" action="{% url 'portal:logout' %}" class="nav-logout-form">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-secondary btn-sm">Logout</button>
+                            </form>
+                        </li>
+                    {% elif user.is_authenticated %}
+                        <li><a href="{% url 'portal:dashboard' %}" class="{% if active_page == 'dashboard' %}active{% endif %}">Dashboard</a></li>
+                        <li><a href="{% url 'portal:analyze' %}" class="{% if active_page == 'analyze' %}active{% endif %}">Analyze Resume</a></li>
+                        <li><a href="{% url 'portal:explore_jobs' %}" class="{% if active_page == 'explore_jobs' %}active{% endif %}">Explore Jobs</a></li>
+                        <li><a href="{% url 'portal:results' %}" class="{% if active_page == 'results' %}active{% endif %}">Recommendations</a></li>
+                        <li><a href="{% url 'portal:my_applications' %}" class="{% if active_page == 'my_applications' %}active{% endif %}">My Applications</a></li>
+                        <li><a href="{% url 'portal:history' %}" class="{% if active_page == 'history' %}active{% endif %}">Analysis History</a></li>
+                        <li><a href="{% url 'portal:profile' %}" class="{% if active_page == 'profile' %}active{% endif %}">My Profile</a></li>
+                        <li>
+                            <a href="{% url 'portal:profile' %}" class="nav-avatar-link" title="Profile Image">
+                                {% if user.user_profile.profile_image %}
+                                <img src="{{ user.user_profile.profile_image.url }}" alt="{{ user.username }}" class="avatar-sm">
+                                {% else %}
+                                <img src="{% static 'images/default-avatar.svg' %}" alt="Default avatar" class="avatar-sm">
+                                {% endif %}
+                            </a>
+                        </li>
+                        <li>
+                            <form method="post" action="{% url 'portal:logout' %}" class="nav-logout-form">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-secondary btn-sm">Logout</button>
+                            </form>
+                        </li>
+                    {% else %}
+                        <li><a href="{% url 'portal:home' %}" class="{% if active_page == 'home' %}active{% endif %}">Home</a></li>
+                        <li><a href="{% url 'portal:explore_jobs' %}" class="{% if active_page == 'explore_jobs' %}active{% endif %}">Explore Jobs</a></li>
+                        <li><a href="{% url 'portal:login' %}" class="{% if active_page == 'login' %}active{% endif %}">Login</a></li>
+                        <li><a href="{% url 'portal:signup' %}" class="{% if active_page == 'signup' %}active{% endif %}">Sign Up</a></li>
+                        <li><a href="{% url 'portal:employer_signup' %}" class="{% if active_page == 'employer_signup' %}active{% endif %}">Employer Sign Up</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container main-content">
+        {% if messages %}
+        <section class="messages-section" aria-label="Notifications">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }}" role="status">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </section>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>ResumeMatch &mdash; Resume Analyzer and Job Recommendation System | MSc Data Science Academic Project</p>
+        </div>
+    </footer>
+
+    <script src="{% static 'js/script.js' %}?v=3"></script>
+</body>
+</html>

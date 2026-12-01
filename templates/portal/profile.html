@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile &mdash; ResumeMatch{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <span class="badge">Job Seeker Profile</span>
+    <h1>My Profile</h1>
+    <p>Update your personal details and manage your profile image.</p>
+</header>
+
+<div class="grid-2">
+    <section class="card">
+        <h2 class="section-title">Personal Details</h2>
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label class="form-label">Username</label>
+                <input type="text" value="{{ user.username }}" class="form-control" disabled>
+            </div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label for="{{ form.first_name.id_for_label }}" class="form-label">First Name</label>
+                    <input type="text" name="first_name" id="{{ form.first_name.id_for_label }}" value="{{ form.first_name.value|default:'' }}" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="{{ form.last_name.id_for_label }}" class="form-label">Last Name</label>
+                    <input type="text" name="last_name" id="{{ form.last_name.id_for_label }}" value="{{ form.last_name.value|default:'' }}" class="form-control">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="{{ form.email.id_for_label }}" class="form-label">Email Address</label>
+                <input type="email" name="email" id="{{ form.email.id_for_label }}" value="{{ form.email.value|default:'' }}" class="form-control" required>
+                {% if form.email.errors %}<p class="form-error">{{ form.email.errors|join:", " }}</p>{% endif %}
+            </div>
+            <button type="submit" class="btn btn-primary">Save Profile</button>
+        </form>
+    </section>
+
+    {% include "portal/_profile_image_card.html" %}
+</div>
+{% endblock %}

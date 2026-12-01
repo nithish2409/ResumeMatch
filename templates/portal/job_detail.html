@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}{{ job.title }} &mdash; ResumeMatch{% endblock %}
+
+{% block content %}
+<nav aria-label="Breadcrumb" style="margin-bottom: 1rem;">
+    <a href="{% url 'portal:explore_jobs' %}" style="color: var(--primary); text-decoration: none; font-weight: 500;">
+        &larr; Back to Explore Jobs
+    </a>
+</nav>
+
+<article class="card">
+    <span class="badge">{{ job.category }}</span>
+    <h1 style="font-size: 1.85rem; margin-bottom: 0.4rem;">{{ job.title }}</h1>
+    <p style="color: var(--muted); font-weight: 600; margin-bottom: 0.5rem;">
+        {% if job.employer %}{{ job.employer.company_name }} &bull; {% endif %}
+        {{ job.location }} &bull; {{ job.employment_type }} &bull; {{ job.experience_level }}
+    </p>
+    {% if job.application_deadline %}
+    <p style="color: var(--muted); font-size: 0.92rem; margin-bottom: 1.25rem;">
+        Application Deadline: <strong>{{ job.application_deadline|date:"Y-m-d" }}</strong>
+    </p>
+    {% endif %}
+
+    <section class="section-block" aria-labelledby="desc-heading">
+        <h2 id="desc-heading" class="section-title">Role Description</h2>
+        <p style="color: var(--muted);">{{ job.description }}</p>
+    </section>
+
+    <section class="section-block" aria-labelledby="skills-heading">
+        <h2 id="skills-heading" class="section-title">Required Technical Skills ({{ job.skills.count }})</h2>
+        {% if job.skills.all %}
+        <ul class="skill-list">
+            {% for skill in job.skills.all %}
+            <li class="skill-tag">{{ skill.name }}</li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p style="color: var(--muted);">No required skills recorded for this job profile.</p>
+        {% endif %}
+    </section>
+
+    <div class="cta-group">
+        {% if existing_application %}
+            <a href="{% url 'portal:application_detail' existing_application.pk %}" class="btn btn-primary">View Application (APP-{{ existing_application.pk }})</a>
+        {% elif is_accepting_applications %}
+            <a href="{% url 'portal:apply_for_job' job.pk %}" class="btn btn-primary">Apply Now</a>
+        {% else %}
+            <span class="badge badge-demo" style="margin-bottom: 0;">Applications Closed / Not Available</span>
+        {% endif %}
+        <a href="{% url 'portal:analyze' %}" class="btn btn-secondary">Analyze Your Resume</a>
+        <a href="{% url 'portal:explore_jobs' %}" class="btn btn-secondary">Browse All Jobs</a>
+    </div>
+</article>
+{% endblock %}

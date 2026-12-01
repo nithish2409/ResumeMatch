@@ -1,0 +1,212 @@
+[
+  {
+    "title": "Data Scientist",
+    "category": "Data Science and Analytics",
+    "experience_level": "Mid Level",
+    "description": "Analyze complex datasets, build predictive statistical and machine learning models, and communicate data-driven insights.",
+    "skills": ["Python", "SQL", "Statistics", "Machine Learning", "Pandas"]
+  },
+  {
+    "title": "Data Analyst",
+    "category": "Data Science and Analytics",
+    "experience_level": "Entry Level",
+    "description": "Clean, query, and visualize structured business data to produce recurring reports and actionable dashboards.",
+    "skills": ["SQL", "Excel", "Python", "Power BI", "Statistics"]
+  },
+  {
+    "title": "Business Intelligence Analyst",
+    "category": "Data Science and Analytics",
+    "experience_level": "Mid Level",
+    "description": "Design interactive BI dashboards, define KPIs, and translate operational metrics into executive-ready reporting.",
+    "skills": ["SQL", "Power BI", "Tableau", "Excel"]
+  },
+  {
+    "title": "Junior Data Scientist",
+    "category": "Data Science and Analytics",
+    "experience_level": "Entry Level",
+    "description": "Assist in exploratory data analysis, feature engineering, and baseline supervised learning experiments.",
+    "skills": ["Python", "NumPy", "Pandas", "Statistics", "Scikit-learn"]
+  },
+  {
+    "title": "Statistical Analyst",
+    "category": "Data Science and Analytics",
+    "experience_level": "Mid Level",
+    "description": "Design experiments, perform hypothesis testing, and apply statistical inference methods to quantitative datasets.",
+    "skills": ["R", "Python", "Statistics", "Hypothesis Testing"]
+  },
+  {
+    "title": "Data Visualization Specialist",
+    "category": "Data Science and Analytics",
+    "experience_level": "Mid Level",
+    "description": "Craft clear visual narratives, interactive dashboards, and publication-grade charts from analytical datasets.",
+    "skills": ["Tableau", "Power BI", "Python", "Matplotlib"]
+  },
+  {
+    "title": "AI Engineer",
+    "category": "Artificial Intelligence and Machine Learning",
+    "experience_level": "Mid Level",
+    "description": "Develop and serve neural network models behind scalable APIs with reproducible engineering workflows.",
+    "skills": ["Python", "PyTorch", "Deep Learning", "FastAPI", "Git"]
+  },
+  {
+    "title": "Machine Learning Engineer",
+    "category": "Artificial Intelligence and Machine Learning",
+    "experience_level": "Mid Level",
+    "description": "Build end-to-end machine learning training pipelines, containerize models, and integrate them with data stores.",
+    "skills": ["Python", "Scikit-learn", "TensorFlow", "Docker", "SQL"]
+  },
+  {
+    "title": "Deep Learning Engineer",
+    "category": "Artificial Intelligence and Machine Learning",
+    "experience_level": "Senior Level",
+    "description": "Architect, train, and optimize deep neural networks including convolutional architectures for complex perception tasks.",
+    "skills": ["Python", "PyTorch", "TensorFlow", "CNN", "Deep Learning"]
+  },
+  {
+    "title": "Applied AI Engineer",
+    "category": "Artificial Intelligence and Machine Learning",
+    "experience_level": "Mid Level",
+    "description": "Integrate machine learning capabilities into production web services using containerized microservices and APIs.",
+    "skills": ["Python", "Machine Learning", "FastAPI", "Docker", "Git"]
+  },
+  {
+    "title": "AI Application Developer",
+    "category": "Artificial Intelligence and Machine Learning",
+    "experience_level": "Mid Level",
+    "description": "Build full-stack web applications that expose AI-powered workflows through RESTful APIs and interactive UIs.",
+    "skills": ["Python", "Django", "REST API", "LLM", "JavaScript"]
+  },
+  {
+    "title": "Machine Learning Intern",
+    "category": "Artificial Intelligence and Machine Learning",
+    "experience_level": "Entry Level",
+    "description": "Support data preparation, model prototyping, and evaluation metrics tracking under senior engineering mentorship.",
+    "skills": ["Python", "Pandas", "NumPy", "Scikit-learn"]
+  },
+  {
+    "title": "Computer Vision Engineer",
+    "category": "Computer Vision",
+    "experience_level": "Mid Level",
+    "description": "Implement real-time object detection and image classification pipelines using deep learning and vision libraries.",
+    "skills": ["Python", "OpenCV", "PyTorch", "CNN", "YOLO"]
+  },
+  {
+    "title": "Image Processing Engineer",
+    "category": "Computer Vision",
+    "experience_level": "Mid Level",
+    "description": "Develop filtering, segmentation, and enhancement algorithms for digital imaging and inspection workflows.",
+    "skills": ["Python", "OpenCV", "NumPy", "Image Processing"]
+  },
+  {
+    "title": "Video Analytics Engineer",
+    "category": "Computer Vision",
+    "experience_level": "Senior Level",
+    "description": "Build multi-frame object detection and tracking pipelines for automated video stream analysis.",
+    "skills": ["Python", "OpenCV", "YOLO", "Object Tracking", "PyTorch"]
+  },
+  {
+    "title": "OCR Engineer",
+    "category": "Computer Vision",
+    "experience_level": "Mid Level",
+    "description": "Design document preprocessing and optical character recognition systems for automated text extraction.",
+    "skills": ["Python", "OpenCV", "OCR", "Tesseract", "Deep Learning"]
+  },
+  {
+    "title": "Computer Vision Intern",
+    "category": "Computer Vision",
+    "experience_level": "Entry Level",
+    "description": "Assist in dataset annotation, image augmentation, and training baseline convolutional vision models.",
+    "skills": ["Python", "OpenCV", "NumPy", "CNN"]
+  },
+  {
+    "title": "NLP Engineer",
+    "category": "NLP and Generative AI",
+    "experience_level": "Mid Level",
+    "description": "Build text preprocessing, classification, and sequence-modeling pipelines using transformer architectures.",
+    "skills": ["Python", "NLP", "Transformers", "PyTorch", "NLTK"]
+  },
+  {
+    "title": "Generative AI Engineer",
+    "category": "NLP and Generative AI",
+    "experience_level": "Mid Level",
+    "description": "Develop retrieval-augmented generation workflows combining large language models with vector search indexes.",
+    "skills": ["Python", "LLM", "RAG", "LangChain", "Vector Databases"]
+  },
+  {
+    "title": "LLM Engineer",
+    "category": "NLP and Generative AI",
+    "experience_level": "Senior Level",
+    "description": "Adapt and fine-tune transformer-based language models for domain-specific reasoning and generation tasks.",
+    "skills": ["Python", "Transformers", "PyTorch", "LLM", "Fine-tuning"]
+  },
+  {
+    "title": "Conversational AI Developer",
+    "category": "NLP and Generative AI",
+    "experience_level": "Mid Level",
+    "description": "Create dialogue systems and knowledge-grounded assistants exposed via scalable REST APIs.",
+    "skills": ["Python", "NLP", "LLM", "REST API", "RAG"]
+  },
+  {
+    "title": "AI Agent Developer",
+    "category": "NLP and Generative AI",
+    "experience_level": "Mid Level",
+    "description": "Design tool-using agentic workflows that orchestrate retrieval, API calls, and structured outputs.",
+    "skills": ["Python", "LLM", "LangChain", "REST API", "RAG"]
+  },
+  {
+    "title": "Data Engineer",
+    "category": "Data Engineering and MLOps",
+    "experience_level": "Mid Level",
+    "description": "Build distributed batch and streaming ETL pipelines and orchestrate reliable analytical data workflows.",
+    "skills": ["Python", "SQL", "Spark", "ETL", "Airflow"]
+  },
+  {
+    "title": "MLOps Engineer",
+    "category": "Data Engineering and MLOps",
+    "experience_level": "Senior Level",
+    "description": "Automate model training, experiment tracking, container orchestration, and continuous deployment pipelines.",
+    "skills": ["Python", "Docker", "Kubernetes", "MLflow", "CI/CD"]
+  },
+  {
+    "title": "ML Platform Engineer",
+    "category": "Data Engineering and MLOps",
+    "experience_level": "Senior Level",
+    "description": "Build internal machine learning platforms, model registries, and low-latency inference services.",
+    "skills": ["Python", "Docker", "FastAPI", "PostgreSQL", "MLflow"]
+  },
+  {
+    "title": "Cloud AI Engineer",
+    "category": "Data Engineering and MLOps",
+    "experience_level": "Mid Level",
+    "description": "Deploy containerized machine learning workloads and API endpoints on cloud infrastructure.",
+    "skills": ["Python", "AWS", "Docker", "Machine Learning", "REST API"]
+  },
+  {
+    "title": "Junior Data Engineer",
+    "category": "Data Engineering and MLOps",
+    "experience_level": "Entry Level",
+    "description": "Assist in writing SQL transformations, Python ETL scripts, and tabular data quality checks.",
+    "skills": ["Python", "SQL", "ETL", "Pandas"]
+  },
+  {
+    "title": "AI Research Assistant",
+    "category": "Research and Emerging AI",
+    "experience_level": "Entry Level",
+    "description": "Conduct literature benchmarks, implement experimental neural architectures, and run statistical evaluations.",
+    "skills": ["Python", "Statistics", "PyTorch", "Deep Learning"]
+  },
+  {
+    "title": "Robotics AI Engineer",
+    "category": "Research and Emerging AI",
+    "experience_level": "Senior Level",
+    "description": "Integrate computer vision and machine learning perception modules within robotic operating systems.",
+    "skills": ["Python", "ROS", "OpenCV", "Machine Learning"]
+  },
+  {
+    "title": "Time Series Forecasting Analyst",
+    "category": "Research and Emerging AI",
+    "experience_level": "Mid Level",
+    "description": "Model temporal patterns, seasonality, and demand forecasts using statistical and machine learning techniques.",
+    "skills": ["Python", "Statistics", "Pandas", "ARIMA", "Machine Learning"]
+  }
+]

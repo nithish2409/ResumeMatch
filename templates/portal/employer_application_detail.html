@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}Review APP-{{ application.pk }} &mdash; ResumeMatch Employer{% endblock %}
+
+{% block content %}
+<nav aria-label="Breadcrumb" style="margin-bottom: 1rem;">
+    <a href="{% url 'portal:employer_applications' %}" style="color: var(--primary); text-decoration: none; font-weight: 500;">
+        &larr; Back to Applications
+    </a>
+</nav>
+
+<header class="page-header" style="display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 1rem;">
+    <div>
+        <span class="badge">APP-{{ application.pk }} &bull; {{ application.status }}</span>
+        <h1>{{ application.full_name }} &mdash; {{ application.job_title_snapshot }}</h1>
+        <p>{{ application.email }} &bull; {{ application.phone }} &bull; {{ application.current_location }} &bull; Match: <strong>{{ application.match_score_snapshot|floatformat:0 }}%</strong></p>
+    </div>
+    <div class="cta-group">
+        <a href="{% url 'portal:download_application_pdf' application.pk %}" class="btn btn-primary btn-sm">Download Application PDF</a>
+        <a href="{% url 'portal:download_application_resume' application.pk %}" class="btn btn-secondary btn-sm">Download Original Resume</a>
+    </div>
+</header>
+
+<div class="grid-2">
+    <section class="card">
+        <h2 class="section-title">Candidate Details</h2>
+        <p><strong>Qualification:</strong> {{ application.highest_qualification }} ({{ application.university }}, {{ application.graduation_year }})</p>
+        <p><strong>Experience:</strong> {{ application.work_experience }}</p>
+        {% if application.github_url %}<p><strong>GitHub:</strong> <a href="{{ application.github_url }}" target="_blank" rel="noopener">{{ application.github_url }}</a></p>{% endif %}
+        {% if application.linkedin_url %}<p><strong>LinkedIn:</strong> <a href="{{ application.linkedin_url }}" target="_blank" rel="noopener">{{ application.linkedin_url }}</a></p>{% endif %}
+        <p style="margin-top: 0.75rem;"><strong>Statement of Interest:</strong></p>
+        <p style="color: var(--muted);">{{ application.statement_of_interest }}</p>
+    </section>
+
+    <section class="card">
+        <h2 class="section-title">Skills Compatibility</h2>
+        <p style="font-weight: 600; margin-bottom: 0.35rem;">Matched Skills</p>
+        <ul class="skill-list" style="margin-bottom: 0.75rem;">
+            {% for s in application.matched_skills_snapshot %}<li class="skill-tag skill-tag-matched">{{ s }}</li>{% empty %}<li class="skill-tag">None</li>{% endfor %}
+        </ul>
+        <p style="font-weight: 600; margin-bottom: 0.35rem;">Missing Skills</p>
+        <ul class="skill-list">
+            {% for s in application.missing_skills_snapshot %}<li class="skill-tag skill-tag-missing">{{ s }}</li>{% empty %}<li class="skill-tag skill-tag-matched">None</li>{% endfor %}
+        </ul>
+    </section>
+</div>
+
+<div class="grid-2">
+    <section class="card">
+        <h2 class="section-title">Update Application Status</h2>
+        {% if allowed_next %}
+        <form method="post" action="{% url 'portal:employer_update_status' application.pk %}">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="id_new_status" class="form-label">Next Status</label>
+                <select name="new_status" id="id_new_status" class="form-control">
+                    {% for st in allowed_next %}
+                        {% if st != 'Interview Scheduled' %}
+                        <option value="{{ st }}">{{ st }}</option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="id_candidate_remarks" class="form-label">Candidate-Facing Remarks</label>
+                <textarea name="candidate_remarks" id="id_candidate_remarks" rows="2" class="form-control"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="id_private_notes" class="form-label">Private Recruitment Notes (Hidden from Candidate)</label>
+                <textarea name="private_notes" id="id_private_notes" rows="2" class="form-control"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Update Status</button>
+        </form>
+        {% else %}
+        <p style="color: var(--muted);">Application is in final status (<strong>{{ application.status }}</strong>).</p>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <h2 class="section-title">{% if interview %}Reschedule Interview{% else %}Schedule Interview{% endif %}</h2>
+        <form method="post" action="{% url 'portal:employer_schedule_interview' application.pk %}">
+            {% csrf_token %}
+            <div class="grid-2">
+                <div class="form-group">
+                    <label for="{{ interview_form.scheduled_at.id_for_label }}" class="form-label">Date &amp; Time</label>
+                    <input type="datetime-local" name="scheduled_at" id="{{ interview_form.scheduled_at.id_for_label }}" value="{% if interview %}{{ interview.scheduled_at|date:'Y-m-d\\TH:i' }}{% endif %}" class="form-control" required>
+                    {% if interview_form.scheduled_at.errors %}<p class="form-error">{{ interview_form.scheduled_at.errors|join:", " }}</p>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label for="{{ interview_form.mode.id_for_label }}" class="form-label">Mode</label>
+                    {{ interview_form.mode }}
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="{{ interview_form.meeting_link.id_for_label }}" class="form-label">Online Meeting Link</label>
+                <input type="url" name="meeting_link" id="{{ interview_form.meeting_link.id_for_label }}" value="{{ interview_form.meeting_link.value|default:'' }}" class="form-control" placeholder="https://meet.example.com/room">
+                {% if interview_form.meeting_link.errors %}<p class="form-error">{{ interview_form.meeting_link.errors|join:", " }}</p>{% endif %}
+            </div>
+            <div class="form-group">
+                <label for="{{ interview_form.venue.id_for_label }}" class="form-label">Physical Venue (for Offline)</label>
+                <input type="text" name="venue" id="{{ interview_form.venue.id_for_label }}" value="{{ interview_form.venue.value|default:'' }}" class="form-control">
+                {% if interview_form.venue.errors %}<p class="form-error">{{ interview_form.venue.errors|join:", " }}</p>{% endif %}
+            </div>
+            <div class="form-group">
+                <label for="{{ interview_form.instructions.id_for_label }}" class="form-label">Instructions</label>
+                <textarea name="instructions" id="{{ interview_form.instructions.id_for_label }}" rows="2" class="form-control">{{ interview_form.instructions.value|default:'' }}</textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">{% if interview %}Reschedule Interview{% else %}Schedule Interview{% endif %}</button>
+        </form>
+    </section>
+</div>
+
+<section class="card">
+    <h2 class="section-title">Status History &amp; Recruitment Notes</h2>
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead><tr><th>Timestamp</th><th>Transition</th><th>Candidate Remarks</th><th>Private Notes</th></tr></thead>
+            <tbody>
+                {% for item in history %}
+                <tr>
+                    <td>{{ item.created_at|date:"Y-m-d H:i" }}</td>
+                    <td><span class="badge">{{ item.new_status }}</span></td>
+                    <td>{{ item.candidate_remarks|default:"-" }}</td>
+                    <td>{{ item.private_notes|default:"-" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

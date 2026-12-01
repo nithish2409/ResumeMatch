@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Users &mdash; ResumeMatch Admin{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <span class="badge">Administrator &bull; User Management</span>
+    <h1>Manage Registered Job Seekers</h1>
+    <p>Search normal user accounts, inspect resume analysis counts, and activate, deactivate, or delete accounts.</p>
+</header>
+
+<section class="card">
+    <form method="get" action="{% url 'portal:admin_users' %}" style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: end;">
+        <div class="form-group" style="flex: 1; min-width: 220px; margin-bottom: 0;">
+            <label for="userSearch" class="form-label">Search Username or Email</label>
+            <input type="search" id="userSearch" name="q" value="{{ current_q }}" class="form-control" placeholder="Search username or email...">
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">Search</button>
+        <a href="{% url 'portal:admin_users' %}" class="btn btn-secondary btn-sm">Clear</a>
+    </form>
+</section>
+
+<section class="card">
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Joined</th>
+                    <th>Resumes</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td>{{ u.id }}</td>
+                    <td><strong>{{ u.username }}</strong></td>
+                    <td>{{ u.email|default:"-" }}</td>
+                    <td>{{ u.date_joined|date:"Y-m-d" }}</td>
+                    <td>{{ u.resume_count }}</td>
+                    <td>
+                        <span class="badge {% if u.is_active %}badge-success{% else %}badge-demo{% endif %}">
+                            {% if u.is_active %}Active{% else %}Inactive{% endif %}
+                        </span>
+                    </td>
+                    <td>
+                        <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+                            <form method="post" action="{% url 'portal:admin_user_toggle' u.pk %}" style="display: inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-secondary btn-sm">
+                                    {% if u.is_active %}Deactivate{% else %}Reactivate{% endif %}
+                                </button>
+                            </form>
+                            <form method="post" action="{% url 'portal:admin_user_delete' u.pk %}" style="display: inline;" onsubmit="return confirm('Permanently delete user {{ u.username|escapejs }} and all their resumes?');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-secondary btn-sm">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" style="text-align: center; color: var(--muted);">No normal user accounts found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if page_obj.paginator.num_pages > 1 %}
+    <nav class="pagination" aria-label="Users pagination">
+        {% if page_obj.has_previous %}
+        <a href="?q={{ current_q|urlencode }}&page={{ page_obj.previous_page_number }}" class="btn btn-secondary btn-sm">&laquo; Previous</a>
+        {% endif %}
+        <span class="pagination-info">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+        <a href="?q={{ current_q|urlencode }}&page={{ page_obj.next_page_number }}" class="btn btn-secondary btn-sm">Next &raquo;</a>
+        {% endif %}
+    </nav>
+    {% endif %}
+</section>
+{% endblock %}

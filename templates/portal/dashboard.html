@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Dashboard &mdash; ResumeMatch{% endblock %}
+
+{% block content %}
+<header class="page-header dashboard-hero dashboard-header-row">
+    {% if user.user_profile.profile_image %}
+    <img src="{{ user.user_profile.profile_image.url }}" alt="{{ user.username }} profile image" class="avatar-lg">
+    {% else %}
+    <img src="{% static 'images/default-avatar.svg' %}" alt="Default user avatar" class="avatar-lg">
+    {% endif %}
+    <div>
+        <span class="badge">Role: {{ user_role }}</span>
+        <h1>Welcome, {{ user.username }}</h1>
+        <p>
+            Overview of your resume analyses, top job compatibility metrics, active session state, and cookie preferences.
+            <a href="{% url 'portal:profile' %}" style="color: var(--primary); font-weight: 600;">Manage Profile &amp; Image</a>
+        </p>
+    </div>
+</header>
+
+<section class="grid-3 dashboard-metrics" aria-label="User statistics">
+    <article class="card">
+        <h3>Resumes Uploaded</h3>
+        <p class="metric-value">{{ total_resumes }}</p>
+        <p style="font-size: 0.88rem; color: var(--muted);">Completed analyses: <strong>{{ completed_analyses }}</strong></p>
+    </article>
+    <article class="card">
+        <h3>Highest Match Score</h3>
+        <p class="metric-value">
+            {% if highest_match_score is not None %}{{ highest_match_score|floatformat:0 }}%{% else %}&mdash;{% endif %}
+        </p>
+        <p style="font-size: 0.88rem; color: var(--muted);">
+            Latest analysis: {% if latest_analysis_date %}{{ latest_analysis_date|date:"Y-m-d H:i" }}{% else %}None yet{% endif %}
+        </p>
+    </article>
+    <article class="card">
+        <h3>Latest Recommended Job</h3>
+        {% if latest_recommendation %}
+        <p style="font-weight: 700; color: var(--primary); margin-bottom: 0.25rem;">
+            <a href="{% url 'portal:resume_results' latest_recommendation.resume.pk %}" style="color: inherit; text-decoration: none;">
+                {{ latest_recommendation.job.title }}
+            </a>
+        </p>
+        <p style="font-size: 0.88rem; color: var(--success); font-weight: 600;">
+            {{ latest_recommendation.match_score|floatformat:0 }}% Match
+        </p>
+        {% else %}
+        <p style="color: var(--muted); font-size: 0.92rem;">No recommendations yet.</p>
+        <p style="margin-top: 0.5rem;"><a href="{% url 'portal:analyze' %}" class="btn btn-primary btn-sm">Analyze Resume</a></p>
+        {% endif %}
+    </article>
+</section>
+
+<section class="card" aria-labelledby="recent-heading">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem;">
+        <h2 id="recent-heading" class="section-title" style="margin-bottom: 0; border-bottom: none;">Recent Resume Analyses</h2>
+        <div class="cta-group">
+            <a href="{% url 'portal:analyze' %}" class="btn btn-primary btn-sm">Upload New Resume</a>
+            <a href="{% url 'portal:history' %}" class="btn btn-secondary btn-sm">Full History</a>
+        </div>
+    </div>
+
+    {% if recent_resumes %}
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Resume File</th>
+                    <th>Uploaded On</th>
+                    <th>Status</th>
+                    <th>Skills</th>
+                    <th>Top Match</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for res in recent_resumes %}
+                <tr>
+                    <td>{{ res.original_filename }}</td>
+                    <td>{{ res.uploaded_at|date:"Y-m-d H:i" }}</td>
+                    <td><span class="badge {% if res.analysis_status == 'COMPLETED' %}badge-success{% else %}badge-demo{% endif %}">{{ res.analysis_status }}</span></td>
+                    <td>{{ res.skill_count }}</td>
+                    <td>{% if res.top_score is not None %}{{ res.top_score|floatformat:0 }}%{% else %}&mdash;{% endif %}</td>
+                    <td>
+                        {% if res.analysis_status == 'COMPLETED' %}
+                        <a href="{% url 'portal:resume_results' res.pk %}" class="btn btn-secondary btn-sm">Results</a>
+                        {% else %}
+                        <a href="{% url 'portal:analyze' %}?resume_id={{ res.pk }}" class="btn btn-secondary btn-sm">Details</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p style="color: var(--muted);">You have not uploaded any resumes yet.</p>
+    {% endif %}
+</section>
+
+<div class="grid-2">
+    <section class="card" aria-labelledby="session-heading">
+        <h2 id="session-heading" class="section-title">Session Information</h2>
+        <div class="table-wrapper">
+            <table class="data-table">
+                <tbody>
+                    <tr>
+                        <th>Last Searched Keyword</th>
+                        <td>{{ session_info.last_searched_keyword }}</td>
+                    </tr>
+                    <tr>
+                        <th>Last Selected Category</th>
+                        <td>{{ session_info.last_selected_category }}</td>
+                    </tr>
+                    <tr>
+                        <th>Jobs Browsing Count (Session)</th>
+                        <td>{{ session_info.jobs_browse_count }}</td>
+                    </tr>
+                    <tr>
+                        <th>Last Analyzed Resume</th>
+                        <td>
+                            {% if last_analyzed_resume %}
+                            <a href="{% url 'portal:resume_results' last_analyzed_resume.pk %}" style="color: var(--primary); font-weight: 600;">
+                                {{ last_analyzed_resume.original_filename }} (ID {{ last_analyzed_resume.pk }})
+                            </a>
+                            {% else %}
+                            {{ session_info.last_analyzed_resume_id|default:"None yet" }}
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Analyses Performed (Session)</th>
+                        <td>{{ session_info.session_analysis_count }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card" aria-labelledby="prefs-heading">
+        <h2 id="prefs-heading" class="section-title">Cookie-Based Preferences</h2>
+        <form method="post" action="{% url 'portal:update_preferences' %}">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="themeSelect" class="form-label">Display Theme</label>
+                <select id="themeSelect" name="theme" class="form-control">
+                    <option value="light" {% if current_theme == 'light' %}selected{% endif %}>Light Theme</option>
+                    <option value="dark" {% if current_theme == 'dark' %}selected{% endif %}>Dark Theme</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="prefCategorySelect" class="form-label">Preferred Job Category</label>
+                <select id="prefCategorySelect" name="preferred_category" class="form-control">
+                    <option value="">No Preference</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat }}" {% if preferred_category == cat %}selected{% endif %}>{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="cta-group">
+                <button type="submit" name="action" value="save" class="btn btn-primary btn-sm">Save Preferences</button>
+                <button type="submit" name="action" value="reset" class="btn btn-secondary btn-sm">Reset Preferences</button>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}

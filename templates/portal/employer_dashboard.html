@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Employer Dashboard &mdash; ResumeMatch{% endblock %}
+
+{% block content %}
+<header class="page-header dashboard-hero dashboard-header-row">
+    {% if user.user_profile.profile_image %}
+    <img src="{{ user.user_profile.profile_image.url }}" alt="{{ user.username }} profile image" class="avatar-lg">
+    {% else %}
+    <img src="{% static 'images/default-avatar.svg' %}" alt="Default user avatar" class="avatar-lg">
+    {% endif %}
+    <div>
+        <span class="badge">Employer Portal &bull; {{ employer.company_name }}</span>
+        <h1>Employer Dashboard</h1>
+        <p>
+            Recruitment overview for your assigned job profiles and incoming candidate applications.
+            <a href="{% url 'portal:employer_company_profile' %}" style="color: var(--primary); font-weight: 600;">Manage Profile &amp; Image</a>
+        </p>
+    </div>
+</header>
+
+<section class="grid-3 dashboard-metrics" aria-label="Primary employer KPIs">
+    <article class="card">
+        <h3>Assigned Jobs</h3>
+        <p class="metric-value">{{ total_assigned_jobs }}</p>
+        <p style="margin-top: 0.5rem;"><a href="{% url 'portal:employer_jobs' %}" class="btn btn-secondary btn-sm">View Jobs</a></p>
+    </article>
+    <article class="card">
+        <h3>Total Applications</h3>
+        <p class="metric-value">{{ total_applications }}</p>
+        <p style="font-size: 0.88rem; color: var(--muted);">Awaiting review: <strong>{{ awaiting_review }}</strong> &bull; Under review: <strong>{{ under_review }}</strong></p>
+    </article>
+    <article class="card">
+        <h3>Shortlisted &amp; Interviews</h3>
+        <p class="metric-value">{{ shortlisted }} / {{ interviews_scheduled }}</p>
+        <p style="font-size: 0.88rem; color: var(--muted);">Selected: <strong>{{ selected_count }}</strong> &bull; Rejected: <strong>{{ rejected_count }}</strong></p>
+    </article>
+</section>
+
+<section class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem;">
+        <h2 class="section-title" style="margin-bottom: 0; border-bottom: none;">Recent Applications</h2>
+        <a href="{% url 'portal:employer_applications' %}" class="btn btn-primary btn-sm">View All Applications</a>
+    </div>
+    {% if recent_applications %}
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr><th>ID</th><th>Candidate</th><th>Job</th><th>Match</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+                {% for app in recent_applications %}
+                <tr>
+                    <td>APP-{{ app.pk }}</td>
+                    <td><strong>{{ app.full_name }}</strong></td>
+                    <td>{{ app.job_title_snapshot }}</td>
+                    <td><span class="match-score-badge">{{ app.match_score_snapshot|floatformat:0 }}%</span></td>
+                    <td><span class="badge">{{ app.status }}</span></td>
+                    <td><a href="{% url 'portal:employer_application_detail' app.pk %}" class="btn btn-secondary btn-sm">Review</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p style="color: var(--muted);">No applications received for your assigned jobs yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

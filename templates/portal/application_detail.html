@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Application APP-{{ application.pk }} &mdash; ResumeMatch{% endblock %}
+
+{% block content %}
+<nav aria-label="Breadcrumb" style="margin-bottom: 1rem;">
+    <a href="{% url 'portal:my_applications' %}" style="color: var(--primary); text-decoration: none; font-weight: 500;">
+        &larr; Back to My Applications
+    </a>
+</nav>
+
+<header class="page-header" style="display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 1rem;">
+    <div>
+        <span class="badge">APP-{{ application.pk }} &bull; {{ application.status }}</span>
+        <h1>{{ application.job_title_snapshot }}</h1>
+        <p>{{ application.company_name_snapshot }} &bull; Submitted {{ application.created_at|date:"Y-m-d H:i" }} &bull; Match: <strong>{{ application.match_score_snapshot|floatformat:0 }}%</strong></p>
+    </div>
+    <div class="cta-group">
+        <a href="{% url 'portal:download_application_pdf' application.pk %}" class="btn btn-primary btn-sm">Download Application PDF</a>
+        <a href="{% url 'portal:download_application_resume' application.pk %}" class="btn btn-secondary btn-sm">Download Resume</a>
+        {% if application.can_withdraw %}
+        <form method="post" action="{% url 'portal:withdraw_application' application.pk %}" style="display: inline;" onsubmit="return confirm('Withdraw this application? This action cannot be undone.');">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-secondary btn-sm">Withdraw Application</button>
+        </form>
+        {% endif %}
+    </div>
+</header>
+
+{% if interview %}
+<section class="card" style="border-left: 4px solid var(--success);" aria-labelledby="interview-heading">
+    <h2 id="interview-heading" class="section-title">Scheduled Interview</h2>
+    <p><strong>Date &amp; Time:</strong> {{ interview.scheduled_at|date:"Y-m-d H:i T" }}</p>
+    <p><strong>Mode:</strong> {{ interview.mode }}</p>
+    {% if interview.meeting_link %}<p><strong>Meeting Link:</strong> <a href="{{ interview.meeting_link }}" target="_blank" rel="noopener">{{ interview.meeting_link }}</a></p>{% endif %}
+    {% if interview.venue %}<p><strong>Venue:</strong> {{ interview.venue }}</p>{% endif %}
+    {% if interview.instructions %}<p><strong>Instructions:</strong> {{ interview.instructions }}</p>{% endif %}
+</section>
+{% endif %}
+
+<section class="card" aria-labelledby="timeline-heading">
+    <h2 id="timeline-heading" class="section-title">Status History Timeline</h2>
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Timestamp</th>
+                    <th>Status</th>
+                    <th>Employer Remarks</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in history %}
+                <tr>
+                    <td>{{ item.created_at|date:"Y-m-d H:i" }}</td>
+                    <td><span class="badge">{{ item.new_status }}</span></td>
+                    <td>{{ item.candidate_remarks|default:"-" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="card" aria-labelledby="snapshot-heading">
+    <h2 id="snapshot-heading" class="section-title">Submitted Skills Snapshot</h2>
+    <div class="grid-2">
+        <div>
+            <p style="font-weight: 600; margin-bottom: 0.4rem;">Matched Skills</p>
+            <ul class="skill-list">
+                {% for s in application.matched_skills_snapshot %}<li class="skill-tag skill-tag-matched">{{ s }}</li>{% empty %}<li class="skill-tag">None</li>{% endfor %}
+            </ul>
+        </div>
+        <div>
+            <p style="font-weight: 600; margin-bottom: 0.4rem;">Missing Skills</p>
+            <ul class="skill-list">
+                {% for s in application.missing_skills_snapshot %}<li class="skill-tag skill-tag-missing">{{ s }}</li>{% empty %}<li class="skill-tag skill-tag-matched">None</li>{% endfor %}
+            </ul>
+        </div>
+    </div>
+</section>
+{% endblock %}

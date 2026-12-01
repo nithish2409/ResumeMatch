@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 220" role="img" aria-labelledby="svgTitle svgDesc">
+  <title id="svgTitle">ResumeMatch Workflow Diagram</title>
+  <desc id="svgDesc">Four-step process: Upload PDF Resume, Extract Technical Skills, Compute Skill Match Score, and View Top 5 Job Recommendations.</desc>
+  <rect width="720" height="220" rx="12" fill="#f1f5f9"/>
+  <!-- Step 1 -->
+  <rect x="24" y="45" width="144" height="130" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <circle cx="96" cy="78" r="18" fill="#1e3a8a"/>
+  <text x="96" y="84" text-anchor="middle" fill="#ffffff" font-family="system-ui, sans-serif" font-size="14" font-weight="700">1</text>
+  <text x="96" y="118" text-anchor="middle" fill="#0f172a" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Upload PDF</text>
+  <text x="96" y="138" text-anchor="middle" fill="#475569" font-family="system-ui, sans-serif" font-size="11">Select &amp; validate</text>
+  <text x="96" y="153" text-anchor="middle" fill="#475569" font-family="system-ui, sans-serif" font-size="11">resume document</text>
+
+  <!-- Arrow 1 -->
+  <line x1="172" y1="110" x2="196" y2="110" stroke="#1e3a8a" stroke-width="2.5"/>
+  <polygon points="196,104 206,110 196,116" fill="#1e3a8a"/>
+
+  <!-- Step 2 -->
+  <rect x="208" y="45" width="144" height="130" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <circle cx="280" cy="78" r="18" fill="#1e3a8a"/>
+  <text x="280" y="84" text-anchor="middle" fill="#ffffff" font-family="system-ui, sans-serif" font-size="14" font-weight="700">2</text>
+  <text x="280" y="118" text-anchor="middle" fill="#0f172a" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Extract Skills</text>
+  <text x="280" y="138" text-anchor="middle" fill="#475569" font-family="system-ui, sans-serif" font-size="11">Parse text &amp; match</text>
+  <text x="280" y="153" text-anchor="middle" fill="#475569" font-family="system-ui, sans-serif" font-size="11">technical keywords</text>
+
+  <!-- Arrow 2 -->
+  <line x1="356" y1="110" x2="380" y2="110" stroke="#1e3a8a" stroke-width="2.5"/>
+  <polygon points="380,104 390,110 380,116" fill="#1e3a8a"/>
+
+  <!-- Step 3 -->
+  <rect x="392" y="45" width="144" height="130" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <circle cx="464" cy="78" r="18" fill="#1e3a8a"/>
+  <text x="464" y="84" text-anchor="middle" fill="#ffffff" font-family="system-ui, sans-serif" font-size="14" font-weight="700">3</text>
+  <text x="464" y="118" text-anchor="middle" fill="#0f172a" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Score Profiles</text>
+  <text x="464" y="138" text-anchor="middle" fill="#475569" font-family="system-ui, sans-serif" font-size="11">Compare against</text>
+  <text x="464" y="153" text-anchor="middle" fill="#475569" font-family="system-ui, sans-serif" font-size="11">30 AI/DS profiles</text>
+
+  <!-- Arrow 3 -->
+  <line x1="540" y1="110" x2="564" y2="110" stroke="#15803d" stroke-width="2.5"/>
+  <polygon points="564,104 574,110 564,116" fill="#15803d"/>
+
+  <!-- Step 4 -->
+  <rect x="576" y="45" width="120" height="130" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <circle cx="636" cy="78" r="18" fill="#15803d"/>
+  <text x="636" y="84" text-anchor="middle" fill="#ffffff" font-family="system-ui, sans-serif" font-size="14" font-weight="700">4</text>
+  <text x="636" y="118" text-anchor="middle" fill="#0f172a" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Top 5 Match</text>
+  <text x="636" y="138" text-anchor="middle" fill="#166534" font-family="system-ui, sans-serif" font-size="11">Matched &amp; missing</text>
+  <text x="636" y="153" text-anchor="middle" fill="#166534" font-family="system-ui, sans-serif" font-size="11">skills breakdown</text>
+</svg>

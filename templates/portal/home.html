@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}ResumeMatch &mdash; Resume Analyzer and Job Recommendation System{% endblock %}
+
+{% block content %}
+<section class="hero-card">
+    <span class="badge">MSc Data Science &bull; Full Stack &amp; Database Systems</span>
+    <h1>ResumeMatch</h1>
+    <p class="hero-subtitle">Resume Analyzer and Job Recommendation System</p>
+    <p class="hero-description">
+        Upload a PDF resume, extract technical skills automatically, and compare your profile
+        against <strong>{{ active_jobs_count }}</strong> curated Data Science, Artificial Intelligence,
+        and Machine Learning career profiles covering <strong>{{ skills_count }}</strong> technical skills.
+    </p>
+    <div class="cta-group">
+        <a href="{% url 'portal:analyze' %}" class="btn btn-primary">Analyze Resume</a>
+        <a href="{% url 'portal:explore_jobs' %}" class="btn btn-secondary">Explore Job Profiles</a>
+    </div>
+</section>
+
+<section class="section-block" aria-labelledby="features-heading">
+    <h2 id="features-heading" class="section-title">Application Features</h2>
+    <div class="grid-3">
+        <article class="card">
+            <h3>PDF Skill Extraction</h3>
+            <p>Extracts readable text from uploaded PDF resumes and identifies technical skills using structured keyword matching.</p>
+        </article>
+        <article class="card">
+            <h3>Top-5 Job Matching</h3>
+            <p>Computes deterministic skill compatibility scores across 30 predefined AI and Data Science career profiles.</p>
+        </article>
+        <article class="card">
+            <h3>Skill Gap Insights</h3>
+            <p>Displays matched skills and missing skills side-by-side so candidates can plan targeted upskilling.</p>
+        </article>
+    </div>
+</section>
+
+<section class="section-block layout-with-aside" aria-labelledby="workflow-heading">
+    <div>
+        <h2 id="workflow-heading" class="section-title">How the System Works</h2>
+        <div class="card">
+            <ol class="styled-list">
+                <li><strong>Upload a PDF Resume:</strong> Select a valid PDF document through the Resume Analyzer form.</li>
+                <li><strong>Extract Technical Skills:</strong> The system parses resume text and identifies recognized technical skills.</li>
+                <li><strong>Compare Against 30 Job Profiles:</strong> Each active career profile is scored using <code>(Matched Skills / Required Skills) &times; 100</code>.</li>
+                <li><strong>Review Top 5 Recommendations:</strong> Inspect ranked matches, matching percentages, matched skills, and missing skills.</li>
+            </ol>
+        </div>
+
+        <figure class="figure-box">
+            <img src="{% static 'images/workflow-illustration.svg' %}" alt="Diagram illustrating the 4-step ResumeMatch workflow from PDF upload to Top 5 job recommendations">
+            <figcaption>Figure 1: End-to-end ResumeMatch skill extraction and content-based recommendation workflow.</figcaption>
+        </figure>
+    </div>
+
+    <aside class="card" aria-labelledby="categories-heading">
+        <h2 id="categories-heading" class="section-title">AI &amp; ML Career Categories</h2>
+        <p style="margin-bottom: 0.75rem; color: var(--muted);">Curated profiles span six core domains:</p>
+        <ul class="styled-list">
+            <li>Data Science and Analytics</li>
+            <li>Artificial Intelligence and Machine Learning</li>
+            <li>Computer Vision</li>
+            <li>Natural Language Processing and Generative AI</li>
+            <li>Data Engineering and MLOps</li>
+            <li>AI Research and Emerging Technologies</li>
+        </ul>
+    </aside>
+</section>
+{% endblock %}

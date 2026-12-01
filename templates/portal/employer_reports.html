@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Recruitment Reports &mdash; ResumeMatch Employer{% endblock %}
+
+{% block content %}
+<header class="page-header" style="display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 1rem;">
+    <div>
+        <span class="badge">Employer Portal</span>
+        <h1>Recruitment Reports</h1>
+        <p>Application summary across your assigned job profiles ({{ total_apps }} total applications).</p>
+    </div>
+    <a href="{% url 'portal:employer_reports_csv' %}" class="btn btn-primary btn-sm">Download CSV Report</a>
+</header>
+
+<div class="grid-2">
+    <section class="card">
+        <h2 class="section-title">Applications by Job</h2>
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead><tr><th>Job Title</th><th>Applications</th><th>Avg Match</th></tr></thead>
+                <tbody>
+                    {% for j in by_job %}
+                    <tr>
+                        <td>{{ j.title }}</td>
+                        <td>{{ j.app_count }}</td>
+                        <td>{% if j.avg_score is not None %}{{ j.avg_score|floatformat:1 }}%{% else %}&mdash;{% endif %}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2 class="section-title">Applications by Status</h2>
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead><tr><th>Status</th><th>Count</th></tr></thead>
+                <tbody>
+                    {% for s in by_status %}
+                    <tr><td><span class="badge">{{ s.status }}</span></td><td><strong>{{ s.count }}</strong></td></tr>
+                    {% empty %}
+                    <tr><td colspan="2" style="color: var(--muted);">No applications yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

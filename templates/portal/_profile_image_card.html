@@ -1,0 +1,55 @@
+{% load static %}
+<section class="card" aria-labelledby="avatar-heading">
+    <h2 id="avatar-heading" class="section-title">Profile Image</h2>
+    <div class="profile-avatar-row">
+        {% if user_profile and user_profile.profile_image %}
+        <img id="profileImagePreview"
+             src="{{ user_profile.profile_image.url }}"
+             alt="{{ user.username }} profile image"
+             class="avatar-lg">
+        {% else %}
+        <img id="profileImagePreview"
+             src="{% static 'images/default-avatar.svg' %}"
+             alt="Default user avatar"
+             class="avatar-lg">
+        {% endif %}
+        <div>
+            <p style="color: var(--muted); font-size: 0.92rem; margin-bottom: 0.5rem;">
+                Upload a JPG, JPEG, or PNG image (max 5 MB). Uploading a new image replaces the previous one.
+            </p>
+            <div id="profileImageAlert" class="alert hidden" role="status"></div>
+        </div>
+    </div>
+
+    <form id="profileImageForm"
+          method="post"
+          action="{% url 'portal:upload_profile_image' %}"
+          enctype="multipart/form-data"
+          style="margin-top: 1rem;">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="id_profile_image" class="form-label">Select Image File</label>
+            <input type="file"
+                   id="id_profile_image"
+                   name="profile_image"
+                   accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                   class="form-control"
+                   required>
+        </div>
+        <div class="cta-group">
+            <button type="submit" class="btn btn-primary btn-sm">
+                {% if user_profile and user_profile.profile_image %}Replace Image{% else %}Upload Image{% endif %}
+            </button>
+        </div>
+    </form>
+
+    {% if user_profile and user_profile.profile_image %}
+    <form method="post"
+          action="{% url 'portal:remove_profile_image' %}"
+          style="margin-top: 0.75rem;"
+          onsubmit="return confirm('Remove your profile image and restore the default avatar?');">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-secondary btn-sm">Remove Image</button>
+    </form>
+    {% endif %}
+</section>

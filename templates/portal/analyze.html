@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Resume Analyzer &mdash; ResumeMatch{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <span class="badge">SQLite &amp; pypdf Text Extraction</span>
+    <h1>Resume Analyzer</h1>
+    <p>
+        Upload a text-based PDF resume (max 5 MB) to extract readable text and identify technical
+        skills against the ResumeMatch skill dictionary.
+    </p>
+</header>
+
+<div class="layout-with-aside">
+    <div>
+        <section class="card" aria-labelledby="upload-heading">
+            <h2 id="upload-heading" class="section-title">Upload PDF Resume</h2>
+            <div id="analyzerAlert" class="alert hidden" role="status"></div>
+
+            {% if form.file.errors %}
+            <div class="alert alert-error">
+                {% for error in form.file.errors %}
+                <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <form id="resumeAnalyzerForm" method="post" action="{% url 'portal:analyze' %}" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div id="uploadBox" class="upload-box">
+                    <label for="resumeFile" class="form-label">{{ form.file.label }}</label>
+                    <input type="file" id="resumeFile" name="file" accept=".pdf,application/pdf" class="form-control" required>
+                    <p style="margin-top: 0.5rem; font-size: 0.88rem; color: var(--muted);">
+                        {{ form.file.help_text }}
+                    </p>
+                </div>
+
+                <div id="fileInfoBox" class="alert alert-info hidden">
+                    <strong>Selected File:</strong> <span id="fileName">-</span>
+                    &nbsp;|&nbsp; <strong>Size:</strong> <span id="fileSize">-</span>
+                </div>
+
+                <div class="cta-group">
+                    <button type="submit" id="analyzeBtn" class="btn btn-primary">Analyze Resume</button>
+                    <a href="{% url 'portal:history' %}" class="btn btn-secondary">View Analysis History</a>
+                </div>
+            </form>
+        </section>
+
+        {% if selected_resume %}
+        <section class="card" aria-labelledby="analysis-result-heading">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem;">
+                <h2 id="analysis-result-heading" style="font-size: 1.25rem;">Analysis Result: {{ selected_resume.original_filename }}</h2>
+                <span class="badge {% if selected_resume.analysis_status == 'COMPLETED' %}badge-success{% else %}badge-demo{% endif %}">
+                    Status: {{ selected_resume.analysis_status }}
+                </span>
+            </div>
+
+            {% if selected_resume.analysis_status == 'COMPLETED' %}
+                <p style="margin-bottom: 0.75rem; color: var(--muted);">
+                    <strong>Identified Technical Skills:</strong> {{ extracted_skills|length }}
+                </p>
+
+                {% if extracted_skills %}
+                <ul class="skill-list" style="margin-bottom: 1.25rem;">
+                    {% for skill in extracted_skills %}
+                    <li class="skill-tag skill-tag-matched">{{ skill.name }}</li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="alert alert-info">
+                    Text extraction succeeded, but no skills from the master dictionary were detected in this document.
+                </p>
+                {% endif %}
+            {% else %}
+                <p class="alert alert-warning">
+                    Text extraction could not find readable text in this PDF (for example, it may be a scanned image).
+                </p>
+            {% endif %}
+
+            <div class="cta-group">
+                {% if selected_resume.analysis_status == 'COMPLETED' %}
+                <a href="{% url 'portal:resume_results' selected_resume.pk %}" class="btn btn-primary btn-sm">View Job Recommendations</a>
+                {% endif %}
+                <a href="{% url 'portal:download_resume' selected_resume.pk %}" class="btn btn-secondary btn-sm">Download Resume PDF</a>
+                <form method="post" action="{% url 'portal:delete_resume' selected_resume.pk %}" style="display: inline;" onsubmit="return confirm('Delete this resume permanently?');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-secondary btn-sm">Delete Resume</button>
+                </form>
+            </div>
+        </section>
+        {% endif %}
+    </div>
+
+    <aside class="card" aria-labelledby="upload-rules-heading">
+        <h2 id="upload-rules-heading" class="section-title">Upload &amp; Extraction Rules</h2>
+        <ul class="styled-list">
+            <li>Only text-based <code>.pdf</code> files up to 5 MB are accepted.</li>
+            <li>Uploaded resumes are stored privately and never exposed via public media URLs.</li>
+            <li>Skills are matched against the SQLite master <code>Skill</code> table using case-insensitive regex and aliases.</li>
+            <li>Job recommendation ranking will be enabled in Phase 6.</li>
+        </ul>
+    </aside>
+</div>
+{% endblock %}

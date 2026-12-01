@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Interviews &mdash; ResumeMatch Employer{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <span class="badge">Employer Portal</span>
+    <h1>Scheduled Interviews</h1>
+    <p>Upcoming and past interviews for your assigned job profiles.</p>
+</header>
+
+<section class="card">
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead><tr><th>Candidate</th><th>Job</th><th>Date &amp; Time</th><th>Mode</th><th>Reschedules</th><th>Action</th></tr></thead>
+            <tbody>
+                {% for iv in interviews %}
+                <tr>
+                    <td><strong>{{ iv.application.full_name }}</strong></td>
+                    <td>{{ iv.application.job_title_snapshot }}</td>
+                    <td>{{ iv.scheduled_at|date:"Y-m-d H:i" }}</td>
+                    <td>{{ iv.mode }}</td>
+                    <td>{{ iv.reschedule_count }}</td>
+                    <td><a href="{% url 'portal:employer_application_detail' iv.application.pk %}" class="btn btn-secondary btn-sm">Manage</a></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" style="text-align: center; color: var(--muted);">No interviews scheduled yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

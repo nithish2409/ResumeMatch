@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Assigned Jobs &mdash; ResumeMatch Employer{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <span class="badge">Employer Portal</span>
+    <h1>Assigned Job Profiles</h1>
+    <p>View job profiles assigned to your company and incoming application counts.</p>
+</header>
+
+<section class="card">
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr><th>Job Title</th><th>Category</th><th>Location</th><th>Type</th><th>Required Skills</th><th>Applications</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                {% for job in jobs %}
+                <tr>
+                    <td><strong>{{ job.title }}</strong></td>
+                    <td>{{ job.category }}</td>
+                    <td>{{ job.location }}</td>
+                    <td>{{ job.employment_type }}</td>
+                    <td>
+                        <ul class="skill-list">
+                            {% for s in job.skills.all %}<li class="skill-tag">{{ s.name }}</li>{% endfor %}
+                        </ul>
+                    </td>
+                    <td><strong>{{ job.app_count }}</strong></td>
+                    <td><span class="badge {% if job.is_active %}badge-success{% else %}badge-demo{% endif %}">{% if job.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" style="text-align: center; color: var(--muted);">No jobs assigned to your company yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

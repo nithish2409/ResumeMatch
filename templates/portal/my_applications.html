@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}My Applications &mdash; ResumeMatch{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <h1>My Job Applications</h1>
+    <p>
+        Track your submitted applications, status updates, and scheduled interviews.
+        {% if unread_count %}
+        <span class="badge badge-success">{{ unread_count }} Unread Update(s)</span>
+        {% endif %}
+    </p>
+</header>
+
+<section class="card">
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Job Title</th>
+                    <th>Company</th>
+                    <th>Match</th>
+                    <th>Submitted</th>
+                    <th>Status</th>
+                    <th>Interview</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for app in applications %}
+                <tr>
+                    <td>APP-{{ app.pk }}</td>
+                    <td>
+                        <a href="{% url 'portal:application_detail' app.pk %}" style="font-weight: 700; color: var(--primary); text-decoration: none;">
+                            {{ app.job_title_snapshot }}
+                        </a>
+                        {% if app.has_unread_update %}<span class="badge badge-success">Updated</span>{% endif %}
+                    </td>
+                    <td>{{ app.company_name_snapshot }}</td>
+                    <td><span class="match-score-badge">{{ app.match_score_snapshot|floatformat:0 }}%</span></td>
+                    <td>{{ app.created_at|date:"Y-m-d" }}</td>
+                    <td><span class="badge">{{ app.status }}</span></td>
+                    <td>
+                        {% if app.interview %}
+                        {{ app.interview.scheduled_at|date:"Y-m-d H:i" }} ({{ app.interview.mode }})
+                        {% else %}
+                        &mdash;
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+                            <a href="{% url 'portal:application_detail' app.pk %}" class="btn btn-primary btn-sm">Details</a>
+                            <a href="{% url 'portal:download_application_pdf' app.pk %}" class="btn btn-secondary btn-sm">PDF</a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" style="text-align: center; color: var(--muted);">
+                        You have not submitted any applications yet. <a href="{% url 'portal:explore_jobs' %}" style="color: var(--primary); font-weight: 600;">Explore Jobs</a>.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if page_obj.paginator.num_pages > 1 %}
+    <nav class="pagination" aria-label="My applications pagination">
+        {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-secondary btn-sm">&laquo; Previous</a>
+        {% endif %}
+        <span class="pagination-info">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}" class="btn btn-secondary btn-sm">Next &raquo;</a>
+        {% endif %}
+    </nav>
+    {% endif %}
+</section>
+{% endblock %}

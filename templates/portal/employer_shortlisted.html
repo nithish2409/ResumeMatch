@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Shortlisted Candidates &mdash; ResumeMatch Employer{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <span class="badge">Employer Portal</span>
+    <h1>Shortlisted Candidates</h1>
+    <p>Candidates shortlisted for your assigned job profiles.</p>
+</header>
+
+<section class="card">
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead><tr><th>ID</th><th>Candidate</th><th>Job</th><th>Match</th><th>Action</th></tr></thead>
+            <tbody>
+                {% for app in applications %}
+                <tr>
+                    <td>APP-{{ app.pk }}</td>
+                    <td><strong>{{ app.full_name }}</strong></td>
+                    <td>{{ app.job_title_snapshot }}</td>
+                    <td><span class="match-score-badge">{{ app.match_score_snapshot|floatformat:0 }}%</span></td>
+                    <td><a href="{% url 'portal:employer_application_detail' app.pk %}" class="btn btn-primary btn-sm">Schedule / Review</a></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" style="text-align: center; color: var(--muted);">No shortlisted candidates yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

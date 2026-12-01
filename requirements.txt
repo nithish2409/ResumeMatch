@@ -1,0 +1,8 @@
+﻿asgiref==3.13.0
+charset-normalizer==3.5.3
+Django==5.2.19
+pillow==13.0.0
+pypdf==7.1.1
+reportlab==5.1.1
+sqlparse==0.6.1
+tzdata==2026.6

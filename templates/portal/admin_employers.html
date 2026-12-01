@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Employers &mdash; ResumeMatch Admin{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <span class="badge">Administrator &bull; Employer Governance</span>
+    <h1>Manage Employers</h1>
+    <p>Approve, reject, deactivate/reactivate, and update registered employer profiles.</p>
+</header>
+
+<section class="card">
+    <form method="get" action="{% url 'portal:admin_employers' %}" style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: end;">
+        <div class="form-group" style="flex: 1; min-width: 220px; margin-bottom: 0;">
+            <label for="empSearch" class="form-label">Search Company / Username</label>
+            <input type="search" id="empSearch" name="q" value="{{ current_q }}" class="form-control" placeholder="Search company or email...">
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+            <label for="empApprovalFilter" class="form-label">Approval Status</label>
+            <select id="empApprovalFilter" name="status" class="form-control">
+                <option value="all" {% if current_status == 'all' %}selected{% endif %}>All</option>
+                <option value="PENDING" {% if current_status == 'PENDING' %}selected{% endif %}>Pending</option>
+                <option value="APPROVED" {% if current_status == 'APPROVED' %}selected{% endif %}>Approved</option>
+                <option value="REJECTED" {% if current_status == 'REJECTED' %}selected{% endif %}>Rejected</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+        <a href="{% url 'portal:admin_employers' %}" class="btn btn-secondary btn-sm">Clear</a>
+    </form>
+</section>
+
+<section class="card">
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr><th>Company</th><th>User</th><th>Location</th><th>Jobs</th><th>Apps</th><th>Approval</th><th>Account</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+                {% for emp in employers %}
+                <tr>
+                    <td><strong>{{ emp.company_name }}</strong><br><span style="font-size: 0.85rem; color: var(--muted);">{{ emp.company_email }}</span></td>
+                    <td>{{ emp.user.username }}</td>
+                    <td>{{ emp.company_location }}</td>
+                    <td>{{ emp.job_count }}</td>
+                    <td>{{ emp.app_count }}</td>
+                    <td><span class="badge {% if emp.approval_status == 'APPROVED' %}badge-success{% else %}badge-demo{% endif %}">{{ emp.approval_status }}</span></td>
+                    <td>{% if emp.user.is_active %}Active{% else %}Inactive{% endif %}</td>
+                    <td>
+                        <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
+                            {% if emp.approval_status != 'APPROVED' %}
+                            <form method="post" action="{% url 'portal:admin_employer_approve' emp.pk %}" style="display: inline;">{% csrf_token %}<button type="submit" class="btn btn-primary btn-sm">Approve</button></form>
+                            {% endif %}
+                            {% if emp.approval_status != 'REJECTED' %}
+                            <form method="post" action="{% url 'portal:admin_employer_reject' emp.pk %}" style="display: inline;">{% csrf_token %}<button type="submit" class="btn btn-secondary btn-sm">Reject</button></form>
+                            {% endif %}
+                            <form method="post" action="{% url 'portal:admin_employer_toggle' emp.pk %}" style="display: inline;">{% csrf_token %}<button type="submit" class="btn btn-secondary btn-sm">{% if emp.user.is_active %}Deactivate{% else %}Reactivate{% endif %}</button></form>
+                            <a href="{% url 'portal:admin_employer_edit' emp.pk %}" class="btn btn-secondary btn-sm">Edit</a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="8" style="text-align: center; color: var(--muted);">No employer profiles found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}Recommendation Results &mdash; ResumeMatch{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <span class="badge">Content-Based Skill Matching</span>
+    <h1>Job Recommendation Results</h1>
+    <p>
+        Compatibility scores for <strong>{{ resume.original_filename }}</strong>
+        (analyzed on {{ resume.uploaded_at|date:"Y-m-d H:i" }}).
+    </p>
+</header>
+
+<section class="grid-3" aria-label="Analysis summary">
+    <article class="card">
+        <h3>Identified Skills</h3>
+        <p style="font-size: 1.5rem; font-weight: 700; color: var(--primary);">{{ extracted_skills|length }}</p>
+    </article>
+    <article class="card">
+        <h3>Job Profiles Evaluated</h3>
+        <p style="font-size: 1.5rem; font-weight: 700; color: var(--primary);">{{ evaluated_jobs_count }}</p>
+    </article>
+    <article class="card">
+        <h3>Highest Match Score</h3>
+        <p style="font-size: 1.5rem; font-weight: 700; color: var(--success);">{{ highest_score|floatformat:0 }}%</p>
+    </article>
+</section>
+
+<section class="card" aria-labelledby="extracted-heading">
+    <h2 id="extracted-heading" class="section-title">Extracted Technical Skills ({{ extracted_skills|length }})</h2>
+    {% if extracted_skills %}
+    <ul class="skill-list">
+        {% for skill in extracted_skills %}
+        <li class="skill-tag skill-tag-matched">{{ skill.name }}</li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p class="alert alert-info" style="margin-bottom: 0;">
+        No technical skills from the master dictionary were detected in this resume.
+    </p>
+    {% endif %}
+</section>
+
+<section class="section-block" aria-labelledby="top-jobs-heading">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;">
+        <h2 id="top-jobs-heading" class="section-title" style="margin-bottom: 0; border-bottom: none;">
+            Top Recommended Job Profiles (Max 5)
+        </h2>
+        <div class="cta-group">
+            <a href="{% url 'portal:explore_jobs' %}" class="btn btn-secondary btn-sm">View All Evaluated Jobs</a>
+            <a href="{% url 'portal:download_resume' resume.pk %}" class="btn btn-secondary btn-sm">Download Resume PDF</a>
+        </div>
+    </div>
+
+    <p class="alert alert-info">
+        Note: The matching percentage represents technical skill overlap
+        (<code>Matched Skills / Required Skills &times; 100</code>) and does not represent hiring probability.
+    </p>
+
+    {% if recommendations %}
+        {% for rec in recommendations %}
+        <article class="card">
+            <div class="match-header">
+                <div>
+                    <h3 style="font-size: 1.2rem;">
+                        <a href="{% url 'portal:job_detail' rec.job.pk %}" style="color: var(--primary); text-decoration: none;">
+                            #{{ forloop.counter }} &mdash; {{ rec.job.title }}
+                        </a>
+                    </h3>
+                    <p style="font-size: 0.9rem; color: var(--muted);">
+                        {{ rec.job.category }} &bull; {{ rec.job.experience_level }}
+                    </p>
+                </div>
+                <div style="text-align: right;">
+                    <span class="match-score-badge">{{ rec.match_score|floatformat:0 }}% Match</span>
+                    <p style="font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-top: 0.25rem;">
+                        {{ rec.level }}
+                    </p>
+                </div>
+            </div>
+
+            <div class="progress-track" aria-label="Match score {{ rec.match_score|floatformat:0 }} percent">
+                <div class="progress-fill" style="width: {{ rec.match_score }}%;"></div>
+            </div>
+
+            <p style="color: var(--muted); margin-bottom: 0.85rem;">{{ rec.job.description }}</p>
+
+            <div class="grid-2">
+                <div>
+                    <p style="font-weight: 600; margin-bottom: 0.4rem;">Matched Skills ({{ rec.matched_skills|length }})</p>
+                    <ul class="skill-list">
+                        {% for skill_name in rec.matched_skills %}
+                        <li class="skill-tag skill-tag-matched">{{ skill_name }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                <div>
+                    <p style="font-weight: 600; margin-bottom: 0.4rem;">Missing Skills &mdash; Suggested Learning Areas ({{ rec.missing_skills|length }})</p>
+                    <ul class="skill-list">
+                        {% for skill_name in rec.missing_skills %}
+                        <li class="skill-tag skill-tag-missing">{{ skill_name }}</li>
+                        {% empty %}
+                        <li class="skill-tag skill-tag-matched">All required skills matched</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+
+            <div class="cta-group" style="margin-top: 1rem;">
+                {% if rec.existing_app_id %}
+                <a href="{% url 'portal:application_detail' rec.existing_app_id %}" class="btn btn-secondary btn-sm">View Application</a>
+                {% elif rec.can_apply %}
+                <a href="{% url 'portal:apply_for_job' rec.job.pk %}?resume_id={{ resume.pk }}" class="btn btn-primary btn-sm">Apply Now</a>
+                {% endif %}
+                <a href="{% url 'portal:job_detail' rec.job.pk %}" class="btn btn-secondary btn-sm">Job Details</a>
+            </div>
+        </article>
+        {% endfor %}
+    {% else %}
+        <div class="card">
+            <p class="alert alert-warning" style="margin-bottom: 0;">
+                No relevant job profiles matched the extracted skills in this resume.
+                Try uploading a resume with recognized technical skills or browse all
+                <a href="{% url 'portal:explore_jobs' %}" style="color: inherit; font-weight: 700;">{{ evaluated_jobs_count }} active job profiles</a>.
+            </p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Export Reports &mdash; ResumeMatch Admin{% endblock %}
+
+{% block content %}
+<header class="page-header">
+    <span class="badge">Administrator &bull; CSV Exports</span>
+    <h1>Export Reports</h1>
+    <p>Download structured CSV reports for job profiles, technical skills, and aggregate analytics. Private resume contents and user credentials are never exported.</p>
+</header>
+
+<section class="grid-3">
+    <article class="card">
+        <h3>Job Profiles CSV</h3>
+        <p style="color: var(--muted); margin-bottom: 1rem;">All jobs with category, experience level, active status, and required skills.</p>
+        <a href="{% url 'portal:admin_export_csv' %}?type=jobs" class="btn btn-primary btn-sm">Download Jobs CSV</a>
+    </article>
+    <article class="card">
+        <h3>Technical Skills CSV</h3>
+        <p style="color: var(--muted); margin-bottom: 1rem;">All master skills with associated job counts and resume extraction counts.</p>
+        <a href="{% url 'portal:admin_export_csv' %}?type=skills" class="btn btn-primary btn-sm">Download Skills CSV</a>
+    </article>
+    <article class="card">
+        <h3>Aggregate Analytics CSV</h3>
+        <p style="color: var(--muted); margin-bottom: 1rem;">System totals, category breakdown, top skills, and top recommended jobs.</p>
+        <a href="{% url 'portal:admin_export_csv' %}?type=analytics" class="btn btn-primary btn-sm">Download Analytics CSV</a>
+    </article>
+</section>
+{% endblock %}
