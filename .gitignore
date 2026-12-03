@@ -37,3 +37,9 @@ db.sqlite3*
 # Local coursework artifacts
 /submission/
 /project_guidelines.pdf
+
+# Private development secret
+.django_secret_key
+
+# Production-generated static files
+staticfiles/
