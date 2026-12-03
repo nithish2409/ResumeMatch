@@ -18,8 +18,7 @@ secrets.*
 credentials.*
 *.pem
 *.key
-# Contains this checkout's hardcoded Django signing key.
-/config/settings.py
+
 
 # Local databases and backups
 db.sqlite3*
